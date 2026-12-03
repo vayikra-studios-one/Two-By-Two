@@ -1,0 +1,93 @@
+{
+  "id": "ararat",
+  "name": "Mount Ararat",
+  "intro": "Partners arrive on opposite peaks. Bring them down through the gates to meet in the valley. The left gate asks on the way in; the right gate asks on the way out.",
+  "map": [
+    " #S#   #S# ",
+    "##.#####.##",
+    "#....#....#",
+    "#....#....#",
+    "###G###G###",
+    "  #.....#  ",
+    "  #..G..#  ",
+    "  ###B###  "
+  ],
+  "gates": [
+    {
+      "id": "west",
+      "at": {
+        "x": 3,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 7,
+        "y": 4
+      },
+      "check": "exit"
+    },
+    {
+      "id": "ark-step",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "left",
+      "at": {
+        "x": 2,
+        "y": 0
+      },
+      "queue": [
+        "dog1",
+        "goat1",
+        "pig1"
+      ]
+    },
+    {
+      "id": "right",
+      "at": {
+        "x": 8,
+        "y": 0
+      },
+      "queue": [
+        "goat2",
+        "dog2",
+        "pig2"
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "dog1",
+      "species": "dog"
+    },
+    {
+      "id": "dog2",
+      "species": "dog"
+    },
+    {
+      "id": "goat1",
+      "species": "goat"
+    },
+    {
+      "id": "goat2",
+      "species": "goat"
+    },
+    {
+      "id": "pig1",
+      "species": "pig"
+    },
+    {
+      "id": "pig2",
+      "species": "pig"
+    }
+  ]
+}

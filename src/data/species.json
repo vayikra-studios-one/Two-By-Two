@@ -1,0 +1,137 @@
+{
+  "_comment": "Display data for species. Rules only compare ids. After editing, run: python3 scripts/generate_icons.py",
+  "species": {
+    "monkey": {
+      "name": "Monkey",
+      "emoji": "🐒",
+      "color": "#c9996b"
+    },
+    "cat": {
+      "name": "Cat",
+      "emoji": "🐈",
+      "color": "#f6c56d"
+    },
+    "dog": {
+      "name": "Dog",
+      "emoji": "🐕",
+      "color": "#e9c9a6"
+    },
+    "bear": {
+      "name": "Bear",
+      "emoji": "🐻",
+      "color": "#c79a6e"
+    },
+    "elephant": {
+      "name": "Elephant",
+      "emoji": "🐘",
+      "color": "#a9b4c2"
+    },
+    "horse": {
+      "name": "Horse",
+      "emoji": "🐎",
+      "color": "#e8b77a"
+    },
+    "deer": {
+      "name": "Deer",
+      "emoji": "🦌",
+      "color": "#d9a27f",
+      "plural": "Deer"
+    },
+    "sheep": {
+      "name": "Sheep",
+      "emoji": "🐑",
+      "color": "#e8e4da",
+      "plural": "Sheep"
+    },
+    "goat": {
+      "name": "Goat",
+      "emoji": "🐐",
+      "color": "#d6c3a3"
+    },
+    "pig": {
+      "name": "Pig",
+      "emoji": "🐖",
+      "color": "#f7c3c8"
+    },
+    "rabbit": {
+      "name": "Rabbit",
+      "emoji": "🐇",
+      "color": "#d9cfc4"
+    },
+    "kangaroo": {
+      "name": "Kangaroo",
+      "emoji": "🦘",
+      "color": "#e6a777"
+    },
+    "giraffe": {
+      "name": "Giraffe",
+      "emoji": "🦒",
+      "color": "#f0c869"
+    },
+    "rhinoceros": {
+      "name": "Rhinoceros",
+      "emoji": "🦏",
+      "color": "#b9cdd6"
+    },
+    "hippopotamus": {
+      "name": "Hippopotamus",
+      "emoji": "🦛",
+      "color": "#c8b2c6"
+    },
+    "crocodile": {
+      "name": "Crocodile",
+      "emoji": "🐊",
+      "color": "#a9d48e"
+    },
+    "eagle": {
+      "name": "Eagle",
+      "emoji": "🦅",
+      "color": "#c7d6e8"
+    },
+    "raven": {
+      "name": "Raven",
+      "emoji": "🐦‍⬛",
+      "color": "#b4b9d6"
+    },
+    "lion": {
+      "name": "Lion",
+      "emoji": "🦁",
+      "color": "#f2b84b"
+    },
+    "zebra": {
+      "name": "Zebra",
+      "emoji": "🦓",
+      "color": "#bfc3c9"
+    },
+    "penguin": {
+      "name": "Penguin",
+      "emoji": "🐧",
+      "color": "#8fb8de"
+    },
+    "cow": {
+      "name": "Cow",
+      "emoji": "🐄",
+      "color": "#e7d9c9"
+    },
+    "tiger": {
+      "name": "Tiger",
+      "emoji": "🐅",
+      "color": "#f09a4a"
+    },
+    "frog": {
+      "name": "Frog",
+      "emoji": "🐸",
+      "color": "#8fcf73"
+    },
+    "owl": {
+      "name": "Owl",
+      "emoji": "🦉",
+      "color": "#c4a07a"
+    }
+  },
+  "predator": {
+    "name": "Wolf",
+    "emoji": "🐺",
+    "color": "#7a2e2e"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "wolf-crossing",
+  "name": "Wolf Crossing",
+  "intro": "A wolf patrols the crossroads. Pair the horses at the top, wait just above the crossing, then dash across once the wolf has passed.",
+  "map": [
+    "###########",
+    "#..G...G..#",
+    "#####G#####",
+    "    #.#    ",
+    "  ###.###  ",
+    "  #.....#  ",
+    "  ###.###  ",
+    "    #G#    ",
+    "    #B#    ",
+    "    ###    "
+  ],
+  "gates": [
+    {
+      "id": "west-hall",
+      "at": {
+        "x": 3,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-hall",
+      "at": {
+        "x": 7,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "shaft-top",
+      "at": {
+        "x": 5,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "shaft-foot",
+      "at": {
+        "x": 5,
+        "y": 7
+      },
+      "check": "enter"
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf",
+      "at": {
+        "x": 3,
+        "y": 5
+      },
+      "route": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        }
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "horse1",
+      "species": "horse"
+    },
+    {
+      "id": "horse2",
+      "species": "horse"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "horse1",
+      "at": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "animal": "horse2",
+      "at": {
+        "x": 9,
+        "y": 1
+      }
+    }
+  ]
+}

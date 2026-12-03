@@ -1,0 +1,133 @@
+{
+  "id": "thorn-maze",
+  "name": "Thorn Maze",
+  "intro": "The ark sits in the middle of a maze. Push through thorns, answer a gate, or find another way round the wolves. A hunting wolf waits inside: line up with it and it gives chase.",
+  "map": [
+    "#####S#####",
+    "#......G..#",
+    "#.###T###.#",
+    "#.#.....#G#",
+    "#.#.###.#.#",
+    "#.G.#B#.G.#",
+    "#.#.#G#.#.#",
+    "#.#.G..G#.#",
+    "#.###.###.#",
+    "#....T....#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "west",
+      "at": {
+        "x": 2,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 8,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ark-step",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-corridor",
+      "at": {
+        "x": 9,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "top-east",
+      "at": {
+        "x": 7,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ring-west",
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ring-east",
+      "at": {
+        "x": 7,
+        "y": 7
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 5,
+        "y": 0
+      },
+      "queue": [
+        "hippopotamus1",
+        "hippopotamus2",
+        "crocodile1",
+        "crocodile2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "w1",
+      "at": {
+        "x": 1,
+        "y": 4
+      }
+    },
+    {
+      "id": "w2",
+      "at": {
+        "x": 7,
+        "y": 9
+      }
+    },
+    {
+      "id": "hunter",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "pursue": true
+    }
+  ],
+  "animals": [
+    {
+      "id": "hippopotamus1",
+      "species": "hippopotamus"
+    },
+    {
+      "id": "hippopotamus2",
+      "species": "hippopotamus"
+    },
+    {
+      "id": "crocodile1",
+      "species": "crocodile"
+    },
+    {
+      "id": "crocodile2",
+      "species": "crocodile"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "forty-days",
+  "name": "Forty Days and Nights",
+  "intro": "The wolf walks straight through both gates and doesn't wait while you answer. Take the quick middle road with its questions, or the slow thorn lanes at the sides.",
+  "map": [
+    "####S####",
+    "#.......#",
+    "#T##G##T#",
+    "#.#...#.#",
+    "#G#...#G#",
+    "#.#...#.#",
+    "#T##G##T#",
+    "#.......#",
+    "####B####",
+    "#########"
+  ],
+  "gates": [
+    {
+      "id": "upper",
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "lower",
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "west-lane",
+      "at": {
+        "x": 1,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-lane",
+      "at": {
+        "x": 7,
+        "y": 4
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 4,
+        "y": 0
+      },
+      "queue": [
+        "elephant1",
+        "horse1",
+        "elephant2",
+        "horse2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf",
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "route": [
+        {
+          "x": 4,
+          "y": 7
+        },
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 1
+        }
+      ]
+    }
+  ],
+  "patrolDuringQuestions": true,
+  "patrolIntervalMs": 1100,
+  "animals": [
+    {
+      "id": "elephant1",
+      "species": "elephant"
+    },
+    {
+      "id": "elephant2",
+      "species": "elephant"
+    },
+    {
+      "id": "horse1",
+      "species": "horse"
+    },
+    {
+      "id": "horse2",
+      "species": "horse"
+    }
+  ]
+}

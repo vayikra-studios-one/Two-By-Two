@@ -1,0 +1,219 @@
+{
+  "id": "door-in-the-side",
+  "name": "The Door in the Side",
+  "intro": "\"Set the door of the ark in its side\" (Genesis 6:16). The ark rests in the middle of the plain, and its only door faces south. A wolf walks the inner ring past the door, a raven sits on the doorstep, and another wolf sleeps on the south road.",
+  "map": [
+    "#####S#####",
+    "#.........#",
+    "#.##G#G##.#",
+    "#.#.....#.#",
+    "#.#.###.#.#",
+    "S.G.#B#.G.S",
+    "#T#.#G#.#T#",
+    "#.#.....#.#",
+    "#.##.#.##.#",
+    "#.........#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "north-west",
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "north-east",
+      "at": {
+        "x": 6,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "west",
+      "at": {
+        "x": 2,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 8,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "door",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "north",
+      "at": {
+        "x": 5,
+        "y": 0
+      },
+      "queue": [
+        "tiger1",
+        "deer1"
+      ]
+    },
+    {
+      "id": "west",
+      "at": {
+        "x": 0,
+        "y": 5
+      },
+      "queue": [
+        "owl1",
+        "tiger2"
+      ]
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 10,
+        "y": 5
+      },
+      "queue": [
+        "deer2",
+        "owl2"
+      ]
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "raven1",
+      "at": {
+        "x": 5,
+        "y": 7
+      }
+    }
+  ],
+  "predators": [
+    {
+      "id": "ring",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "route": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 6
+        },
+        {
+          "x": 7,
+          "y": 7
+        },
+        {
+          "x": 6,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 4,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 7
+        }
+      ]
+    },
+    {
+      "id": "sleeper",
+      "at": {
+        "x": 5,
+        "y": 9
+      },
+      "pursue": true
+    }
+  ],
+  "shields": [
+    {
+      "id": "s1",
+      "at": {
+        "x": 1,
+        "y": 9
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "tiger1",
+      "species": "tiger"
+    },
+    {
+      "id": "tiger2",
+      "species": "tiger"
+    },
+    {
+      "id": "deer1",
+      "species": "deer"
+    },
+    {
+      "id": "deer2",
+      "species": "deer"
+    },
+    {
+      "id": "owl1",
+      "species": "owl"
+    },
+    {
+      "id": "owl2",
+      "species": "owl"
+    },
+    {
+      "id": "raven1",
+      "species": "raven"
+    }
+  ],
+  "requiredSpecies": [
+    "tiger",
+    "deer",
+    "owl"
+  ]
+}

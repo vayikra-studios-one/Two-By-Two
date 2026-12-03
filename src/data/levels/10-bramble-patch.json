@@ -1,0 +1,114 @@
+{
+  "id": "bramble-patch",
+  "name": "Bramble Patch",
+  "intro": "Thorn bushes trap any animal that walks in: it takes 4 moves to break free. The two gaps in the hedge are question gates. Don't get stuck where the wolf walks.",
+  "map": [
+    "####S####",
+    "#.......#",
+    "#.T...T.#",
+    "#.......#",
+    "#.......#",
+    "#TGTTTGT#",
+    "##.#G#.##",
+    "#...B...#",
+    "#########"
+  ],
+  "gates": [
+    {
+      "id": "west",
+      "at": {
+        "x": 2,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 6,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ark-step",
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 4,
+        "y": 0
+      },
+      "queue": [
+        "rabbit1",
+        "rabbit2",
+        "pig1",
+        "pig2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf",
+      "at": {
+        "x": 1,
+        "y": 4
+      },
+      "route": [
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 4
+        }
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "rabbit1",
+      "species": "rabbit"
+    },
+    {
+      "id": "rabbit2",
+      "species": "rabbit"
+    },
+    {
+      "id": "pig1",
+      "species": "pig"
+    },
+    {
+      "id": "pig2",
+      "species": "pig"
+    }
+  ]
+}

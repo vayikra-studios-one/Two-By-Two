@@ -1,0 +1,12 @@
+export * from './types';
+export * from './coords';
+export * from './board';
+export { applyAction } from './engine/applyAction';
+export { checkMove } from './engine/movement';
+export { predatorAt, questionThreat, threatTo } from './engine/predators';
+export { boardedCount } from './engine/win';
+export { createGame, parseBoard, LEGEND, LevelParseError } from './level/parseLevel';
+export { validateLevel, validateQuestions, MAX_BOARD } from './level/validateLevel';
+export { selectQuestion } from './questions/selectQuestion';
+export { customPool } from './questions/customPool';
+export * from './run';

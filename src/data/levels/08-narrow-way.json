@@ -1,0 +1,124 @@
+{
+  "id": "narrow-way",
+  "name": "The Narrow Way",
+  "intro": "Answer the gate's question before the wolf reaches your deer. It sets off on your first move and keeps coming while you think.",
+  "map": [
+    "###",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#.#",
+    "#G#",
+    "#.#",
+    "#B#",
+    "###"
+  ],
+  "gates": [
+    {
+      "id": "gate",
+      "at": {
+        "x": 1,
+        "y": 12
+      },
+      "check": "enter"
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf",
+      "at": {
+        "x": 1,
+        "y": 1
+      },
+      "route": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 1,
+          "y": 7
+        },
+        {
+          "x": 1,
+          "y": 8
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 11
+        },
+        {
+          "x": 1,
+          "y": 12
+        },
+        {
+          "x": 1,
+          "y": 13
+        }
+      ]
+    }
+  ],
+  "patrolDuringQuestions": true,
+  "patrolIntervalMs": 1300,
+  "animals": [
+    {
+      "id": "deer1",
+      "species": "deer"
+    },
+    {
+      "id": "deer2",
+      "species": "deer"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "deer1",
+      "at": {
+        "x": 1,
+        "y": 7
+      }
+    },
+    {
+      "animal": "deer2",
+      "at": {
+        "x": 1,
+        "y": 9
+      }
+    }
+  ]
+}

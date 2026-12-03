@@ -1,0 +1,167 @@
+{
+  "id": "ark-ahoy",
+  "name": "All Aboard the Ark",
+  "intro": "Everything at once: a patrolling wolf, question gates, thorns, a shield and a hunter in the east tunnel. Choose each pair's road wisely.",
+  "map": [
+    "##S#####S##",
+    "#.........#",
+    "#.TT...TT.#",
+    "#.........#",
+    "####G#G####",
+    "#.........#",
+    "#.#######.#",
+    "#.#######.#",
+    "#.#######.#",
+    "#.#######.#",
+    "#GTGTB...G#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "west",
+      "at": {
+        "x": 4,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "before-thorn-1",
+      "at": {
+        "x": 1,
+        "y": 10
+      },
+      "check": "enter"
+    },
+    {
+      "id": "before-thorn-2",
+      "at": {
+        "x": 3,
+        "y": 10
+      },
+      "check": "enter"
+    },
+    {
+      "id": "corner",
+      "at": {
+        "x": 9,
+        "y": 10
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "a-west",
+      "at": {
+        "x": 2,
+        "y": 0
+      },
+      "queue": [
+        "sheep1",
+        "bear1"
+      ]
+    },
+    {
+      "id": "b-east",
+      "at": {
+        "x": 8,
+        "y": 0
+      },
+      "queue": [
+        "sheep2",
+        "bear2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "patrol",
+      "at": {
+        "x": 1,
+        "y": 3
+      },
+      "route": [
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 9,
+          "y": 3
+        }
+      ]
+    },
+    {
+      "id": "hunter",
+      "at": {
+        "x": 9,
+        "y": 7
+      },
+      "pursue": true
+    }
+  ],
+  "shields": [
+    {
+      "id": "s1",
+      "at": {
+        "x": 8,
+        "y": 5
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "sheep1",
+      "species": "sheep"
+    },
+    {
+      "id": "sheep2",
+      "species": "sheep"
+    },
+    {
+      "id": "bear1",
+      "species": "bear"
+    },
+    {
+      "id": "bear2",
+      "species": "bear"
+    }
+  ]
+}

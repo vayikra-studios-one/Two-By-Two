@@ -1,0 +1,119 @@
+{
+  "id": "sleeping-wolves",
+  "name": "Sleeping Wolves",
+  "intro": "Two wolves are asleep. Walk into a wolf's line of sight and it wakes and hunts. The quick way through the middle is watched; look for a hidden way round.",
+  "map": [
+    "#####S#####",
+    "#G.......G#",
+    "#.###G###.#",
+    "#.#.......#",
+    "#.#.#.#.#.#",
+    "#T#.....#.#",
+    "#.#.#.#.#.#",
+    "#.#.....#.#",
+    "#.###G###.#",
+    "#G...B...G#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "nw",
+      "at": {
+        "x": 1,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ne",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "sw",
+      "at": {
+        "x": 1,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "se",
+      "at": {
+        "x": 9,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "middle-top",
+      "at": {
+        "x": 5,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "middle-bottom",
+      "at": {
+        "x": 5,
+        "y": 8
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 5,
+        "y": 0
+      },
+      "queue": [
+        "zebra1",
+        "giraffe1",
+        "zebra2",
+        "giraffe2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 3,
+        "y": 5
+      },
+      "pursue": true
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 9,
+        "y": 7
+      },
+      "pursue": true
+    }
+  ],
+  "animals": [
+    {
+      "id": "zebra1",
+      "species": "zebra"
+    },
+    {
+      "id": "zebra2",
+      "species": "zebra"
+    },
+    {
+      "id": "giraffe1",
+      "species": "giraffe"
+    },
+    {
+      "id": "giraffe2",
+      "species": "giraffe"
+    }
+  ]
+}

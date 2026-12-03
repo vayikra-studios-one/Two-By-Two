@@ -1,0 +1,106 @@
+{
+  "id": "two-roads",
+  "name": "Two Roads",
+  "intro": "Two roads to the ark. Left: grab the shield (it lasts 8 seconds) and walk straight through the wolf. Right: answer three gates, and don't let the sleeping wolf see you.",
+  "map": [
+    "###########",
+    "#.........#",
+    "#####.#####",
+    "#.........#",
+    "#.###.....#",
+    "#.#######G#",
+    "#.###.....#",
+    "#.######G##",
+    "#.###.....#",
+    "#.#######G#",
+    "#.###.....#",
+    "#....G....#",
+    "#####B#####"
+  ],
+  "gates": [
+    {
+      "id": "g1",
+      "at": {
+        "x": 9,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g2",
+      "at": {
+        "x": 8,
+        "y": 7
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g3",
+      "at": {
+        "x": 9,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "last-step",
+      "at": {
+        "x": 5,
+        "y": 11
+      },
+      "check": "enter"
+    }
+  ],
+  "predators": [
+    {
+      "id": "guard",
+      "at": {
+        "x": 1,
+        "y": 8
+      }
+    },
+    {
+      "id": "hunter",
+      "at": {
+        "x": 5,
+        "y": 8
+      },
+      "pursue": true
+    }
+  ],
+  "shields": [
+    {
+      "id": "s1",
+      "at": {
+        "x": 1,
+        "y": 5
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "goat1",
+      "species": "goat"
+    },
+    {
+      "id": "goat2",
+      "species": "goat"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "goat1",
+      "at": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "animal": "goat2",
+      "at": {
+        "x": 9,
+        "y": 1
+      }
+    }
+  ]
+}

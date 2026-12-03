@@ -1,0 +1,106 @@
+{
+  "frameSize": 192,
+  "frames": {
+    "monkey": {
+      "solo": 0,
+      "pair": 1
+    },
+    "cat": {
+      "solo": 2,
+      "pair": 3
+    },
+    "dog": {
+      "solo": 4,
+      "pair": 5
+    },
+    "bear": {
+      "solo": 6,
+      "pair": 7
+    },
+    "elephant": {
+      "solo": 8,
+      "pair": 9
+    },
+    "horse": {
+      "solo": 10,
+      "pair": 11
+    },
+    "deer": {
+      "solo": 12,
+      "pair": 13
+    },
+    "sheep": {
+      "solo": 14,
+      "pair": 15
+    },
+    "goat": {
+      "solo": 16,
+      "pair": 17
+    },
+    "pig": {
+      "solo": 18,
+      "pair": 19
+    },
+    "rabbit": {
+      "solo": 20,
+      "pair": 21
+    },
+    "kangaroo": {
+      "solo": 22,
+      "pair": 23
+    },
+    "giraffe": {
+      "solo": 24,
+      "pair": 25
+    },
+    "rhinoceros": {
+      "solo": 26,
+      "pair": 27
+    },
+    "hippopotamus": {
+      "solo": 28,
+      "pair": 29
+    },
+    "crocodile": {
+      "solo": 30,
+      "pair": 31
+    },
+    "eagle": {
+      "solo": 32,
+      "pair": 33
+    },
+    "raven": {
+      "solo": 34,
+      "pair": 35
+    },
+    "lion": {
+      "solo": 36,
+      "pair": 37
+    },
+    "zebra": {
+      "solo": 38,
+      "pair": 39
+    },
+    "penguin": {
+      "solo": 40,
+      "pair": 41
+    },
+    "cow": {
+      "solo": 42,
+      "pair": 43
+    },
+    "tiger": {
+      "solo": 44,
+      "pair": 45
+    },
+    "frog": {
+      "solo": 46,
+      "pair": 47
+    },
+    "owl": {
+      "solo": 48,
+      "pair": 49
+    }
+  },
+  "predator": 50
+}

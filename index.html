@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#123b4a" />
+    <title>Two By Two</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Ark artwork, drawn once and reused by the menu and dialogs -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <symbol id="ark-art" viewBox="0 0 160 104">
+        <path d="M6 86 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t8 -1 v19 H6 z" fill="#5fa7c4"/>
+        <path d="M2 94 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t18 0 v10 H2 z" fill="#3f86a6"/>
+        <path d="M12 52 H148 L134 80 Q80 92 26 80 Z" fill="#a86f3d"/>
+        <path d="M16 60 H144 M20 68 H140 M25 76 H135" stroke="#7d4f27" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <path d="M12 52 H148 L145 58 H15 Z" fill="#6e4524"/>
+        <rect x="44" y="28" width="72" height="25" rx="2" fill="#c99158"/>
+        <path d="M44 34 H116 M44 41 H116 M44 48 H116" stroke="#ad7642" stroke-width="1.6" fill="none"/>
+        <path d="M36 30 L80 8 L124 30 Z" fill="#6e4524"/>
+        <path d="M36 30 L80 8 L124 30" stroke="#4e2f16" stroke-width="3" stroke-linejoin="round" fill="none"/>
+        <circle cx="58" cy="40" r="5" fill="#3a2a1e"/>
+        <circle cx="102" cy="40" r="5" fill="#3a2a1e"/>
+        <rect x="74" y="34" width="12" height="19" rx="6" fill="#4e2f16"/>
+        <path d="M80 8 V2" stroke="#4e2f16" stroke-width="3" stroke-linecap="round"/>
+        <path d="M118 56 l12 -28 l3 1 l-9 27 z" fill="#8a5a2e"/>
+      </symbol>
+    </svg>
+
+    <div id="app">
+      <header id="hud" hidden>
+        <button id="btn-menu" class="hud-btn" aria-label="Levels">☰</button>
+        <div class="hud-title">
+          <div id="hud-level" class="hud-level"></div>
+          <div id="hud-count" class="hud-count"></div>
+          <div id="hud-lives" class="hud-lives" aria-live="polite"></div>
+        </div>
+        <button id="btn-restart" class="hud-btn" aria-label="Restart level">↻</button>
+      </header>
+
+      <!-- Keyboard legend (v1.2): shown during play on wide screens with a keyboard. -->
+      <aside id="keys" class="key-legend" aria-label="Keyboard controls">
+        <ul>
+          <li class="move-row"><span class="keys"><span class="cluster" aria-label="Arrow keys"><kbd class="top">↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span class="or">or</span><span class="cluster" aria-label="W A S D"><kbd class="top">W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></span> Move</li>
+          <li><span class="keys"><kbd>1</kbd>–<kbd>4</kbd></span> Answer</li>
+          <li><span class="keys"><kbd class="wide">Space</kbd></span> Next question</li>
+          <li><span class="keys"><kbd>←</kbd><kbd>→</kbd><span class="or">or</span><kbd>A</kbd><kbd>D</kbd></span> Push (struggle)</li>
+          <li><span class="keys"><kbd>R</kbd></span> Restart</li>
+          <li><span class="keys"><kbd>P</kbd></span> Pause</li>
+        </ul>
+      </aside>
+
+      <main id="game"></main>
+
+      <div id="intro" class="intro" hidden>
+        <p id="intro-text"></p>
+        <button id="intro-close" data-sfx="close" aria-label="Dismiss">Got it</button>
+      </div>
+
+      <section id="menu" class="overlay">
+        <div class="panel menu-panel">
+          <svg class="menu-ark" role="img" aria-label="Noah's ark"><use href="#ark-art" /></svg>
+          <h1>Two By Two</h1>
+          <p class="subtitle">Pair up the animals and lead them onto the ark.</p>
+
+          <button id="btn-continue" class="primary-btn continue-btn" hidden></button>
+
+          <div class="difficulty-row">
+            <h2>Difficulty</h2>
+            <button id="btn-difficulty" class="secondary-btn difficulty-btn"><span id="difficulty-name">Easy</span> <span aria-hidden="true">▸</span></button>
+          </div>
+          <p id="mode-info" class="mode-info"></p>
+
+          <h2>Levels</h2>
+          <ol id="level-list" class="level-list"></ol>
+
+          <div class="log-tools menu-tools">
+            <span class="log-tools-label">Testing</span>
+            <button id="btn-bypass" class="secondary-btn small-btn" aria-pressed="false">Level locks: On</button>
+            <button id="btn-reset-levels" class="secondary-btn small-btn">Reset unlocked stages</button>
+          </div>
+
+          <button id="btn-log" class="secondary-btn log-open-btn">Question log</button>
+
+          <div class="sound-toggles" role="group" aria-label="Sound">
+            <button id="btn-music" class="secondary-btn small-btn" data-sfx="none" aria-pressed="true">Music: On</button>
+            <button id="btn-sfx" class="secondary-btn small-btn" data-sfx="none" aria-pressed="true">Sound effects: On</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="log" class="overlay log-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="log-title">
+        <div class="panel log-panel">
+          <div class="log-sticky">
+            <header class="log-top">
+              <h2 id="log-title">Question log</h2>
+              <button id="log-close" data-sfx="close" class="hud-btn log-close" aria-label="Close question log">✕</button>
+            </header>
+            <input id="log-search" class="log-search" type="search" placeholder="Search questions…" aria-label="Search questions (matches any word)" autocomplete="off" />
+          </div>
+          <p class="log-blurb">The questions in Two By Two are based on the stories in Genesis 1–11.</p>
+          <div class="segmented log-filters" role="radiogroup" aria-label="Difficulty">
+            <button role="radio" data-log-filter="all" aria-checked="true">All</button>
+            <button role="radio" data-log-filter="easy" aria-checked="false">Easy</button>
+            <button role="radio" data-log-filter="medium" aria-checked="false">Medium</button>
+            <button role="radio" data-log-filter="hard" aria-checked="false">Hard</button>
+          </div>
+          <div id="log-views" class="log-views" role="radiogroup" aria-label="Collection"></div>
+          <form id="log-new" class="log-new" hidden>
+            <input id="log-new-name" type="text" maxlength="40" placeholder="Collection name" aria-label="New collection name" autocomplete="off" />
+            <button type="submit" class="secondary-btn small-btn">Create</button>
+            <button type="button" id="log-new-cancel" class="link-btn">Cancel</button>
+          </form>
+          <div id="log-view-tools" class="log-view-tools" hidden>
+            <button type="button" id="log-rename" class="link-btn">Rename</button>
+            <button type="button" id="log-delete" class="link-btn danger">Delete collection</button>
+          </div>
+          <p id="log-count" class="log-count"></p>
+          <ol id="log-list" class="log-list"></ol>
+          <div class="log-tools">
+            <span class="log-tools-label">Testing</span>
+            <button id="log-reveal" class="secondary-btn small-btn">Reveal all</button>
+            <button id="log-reset" class="secondary-btn small-btn">Hide all / reset progress</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="question" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="question-prompt">
+        <div class="panel question-panel">
+          <div class="gate-badge">?</div>
+          <div id="question-context" class="question-context"></div>
+          <div id="question-hurry" class="question-hurry" hidden></div>
+          <h2 id="question-prompt" class="question-prompt"></h2>
+          <div id="question-choices" class="choices"></div>
+          <div id="question-feedback" class="feedback" aria-live="polite"></div>
+          <div id="question-continue" class="question-next" hidden>Tap anywhere or press <kbd>Space</kbd> to continue.</div>
+          <div id="question-next" class="question-next" hidden>
+            Tap this card or press <kbd>Space</kbd> for a new question.<br />
+            Tap outside the card to go back to your animals.
+          </div>
+          <button id="question-cancel" data-sfx="close" class="link-btn">Not now</button>
+        </div>
+      </section>
+
+      <section id="struggle" class="overlay struggle-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="struggle-title">
+        <div class="panel struggle-panel">
+          <h2 id="struggle-title">Power struggle!</h2>
+          <p id="struggle-text" class="struggle-text"></p>
+          <div class="struggle-meter" aria-hidden="true"><div id="struggle-fill" class="struggle-fill"></div></div>
+          <div class="struggle-count"><span id="struggle-count">0</span> / <span id="struggle-needed">0</span> pushes</div>
+          <div class="struggle-timer" aria-hidden="true"><div id="struggle-time" class="struggle-time"></div></div>
+          <div class="struggle-hint">Tap anywhere, or press <kbd>←</kbd> <kbd>→</kbd></div>
+        </div>
+      </section>
+
+      <section id="difficulty-menu" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="dm-title">
+        <div class="panel dm-panel">
+          <header class="log-top">
+            <h2 id="dm-title">Difficulty</h2>
+            <button id="dm-close" data-sfx="close" class="hud-btn log-close" aria-label="Close difficulty">✕</button>
+          </header>
+          <div id="dm-list" class="dm-list" data-difficulty-picker role="radiogroup" aria-label="Difficulty"></div>
+          <div id="dm-custom" class="dm-custom" hidden>
+            <h3>Questions</h3>
+            <div id="dm-sources" class="dm-chips" role="group" aria-label="Question sources"></div>
+            <p id="dm-pool" class="dm-note"></p>
+            <h3>Lives</h3>
+            <div class="dm-lives">
+              <button type="button" id="dm-lives-down" class="hud-btn" aria-label="Fewer lives">−</button>
+              <input id="dm-lives" type="number" min="1" max="99" inputmode="numeric" aria-label="Lives (1 to 99)" />
+              <button type="button" id="dm-lives-up" class="hud-btn" aria-label="More lives">+</button>
+            </div>
+            <h3>Wolf speed</h3>
+            <p class="dm-note">Normal (the same as Easy to Hard). More choices to come.</p>
+            <h3>Checkpoints</h3>
+            <div id="dm-checkpoints" class="segmented four" role="radiogroup" aria-label="Checkpoints">
+              <button role="radio" data-cp="every5">Every 5</button>
+              <button role="radio" data-cp="every10">Every 10</button>
+              <button role="radio" data-cp="none">None</button>
+              <button role="radio" data-cp="levels">Custom</button>
+            </div>
+            <div id="dm-levels" class="dm-levels" hidden></div>
+            <p id="dm-cp-note" class="dm-note"></p>
+          </div>
+          <button id="dm-done" class="primary-btn" data-sfx="close">Done</button>
+        </div>
+      </section>
+
+      <section id="pause" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="panel pause-panel">
+          <h2 id="pause-title">Paused</h2>
+          <div class="win-actions">
+            <button id="btn-resume" class="primary-btn" data-sfx="close">Resume</button>
+            <button id="btn-pause-levels" class="secondary-btn">Level select</button>
+          </div>
+          <p class="pause-hint">Press <kbd>P</kbd> to resume</p>
+        </div>
+      </section>
+
+      <section id="win" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="panel win-panel">
+          <svg class="win-ark" role="img" aria-label="Noah's ark"><use href="#ark-art" /></svg>
+          <h2 id="win-title">All aboard!</h2>
+          <p id="win-text"></p>
+          <div id="win-difficulty-wrap" class="win-difficulty">
+            <h3>Question difficulty for the next level</h3>
+            <div class="segmented" data-difficulty-picker role="radiogroup" aria-label="Question difficulty for the next level">
+              <button role="radio" data-difficulty="easy" aria-checked="true">Easy</button>
+              <button role="radio" data-difficulty="medium" aria-checked="false">Medium</button>
+              <button role="radio" data-difficulty="hard" aria-checked="false">Hard</button>
+            </div>
+          </div>
+          <div class="win-actions">
+            <button id="win-next" class="primary-btn">Next level</button>
+            <button id="win-replay" class="secondary-btn">Play again</button>
+            <button id="win-menu" class="link-btn">All levels</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="lost" class="overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="lost-title" aria-describedby="lost-text">
+        <div class="panel lost-panel">
+          <div class="lost-badge" aria-hidden="true">!</div>
+          <h2 id="lost-title">Caught!</h2>
+          <p id="lost-text"></p>
+          <div id="lost-lives" class="lost-lives" aria-hidden="true"></div>
+          <div class="win-actions">
+            <button id="lost-restart" class="primary-btn">Try again</button>
+            <button id="lost-menu" class="link-btn">All levels</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

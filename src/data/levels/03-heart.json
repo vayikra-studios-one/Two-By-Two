@@ -1,0 +1,102 @@
+{
+  "id": "heart",
+  "name": "A Heart for Every Kind",
+  "intro": "The upper gate lets you in freely but asks before you leave. The lower gate asks before you enter.",
+  "map": [
+    " ###   ### ",
+    "#S..# #..S#",
+    "#...###...#",
+    "#..G...G..#",
+    "#####G#####",
+    " #.......# ",
+    "  #.....#  ",
+    "   #.G.#   ",
+    "    #B#    "
+  ],
+  "gates": [
+    {
+      "id": "upper",
+      "at": {
+        "x": 5,
+        "y": 4
+      },
+      "check": "exit"
+    },
+    {
+      "id": "lower",
+      "at": {
+        "x": 5,
+        "y": 7
+      },
+      "check": "enter"
+    },
+    {
+      "id": "left-lobe",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "right-lobe",
+      "at": {
+        "x": 7,
+        "y": 3
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "left",
+      "at": {
+        "x": 1,
+        "y": 1
+      },
+      "queue": [
+        "tiger1",
+        "frog1",
+        "owl1"
+      ]
+    },
+    {
+      "id": "right",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "queue": [
+        "frog2",
+        "tiger2",
+        "owl2"
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "tiger1",
+      "species": "tiger"
+    },
+    {
+      "id": "tiger2",
+      "species": "tiger"
+    },
+    {
+      "id": "frog1",
+      "species": "frog"
+    },
+    {
+      "id": "frog2",
+      "species": "frog"
+    },
+    {
+      "id": "owl1",
+      "species": "owl"
+    },
+    {
+      "id": "owl2",
+      "species": "owl"
+    }
+  ]
+}

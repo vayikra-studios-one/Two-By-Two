@@ -1,0 +1,216 @@
+{
+  "id": "gatefield",
+  "name": "The Gatefield",
+  "intro": "Bands of question gates stand between the kangaroos and the ark, and wolves lie in wait. Bring the pair together, then pick a safe way through.",
+  "map": [
+    "###########",
+    "#....G...G#",
+    "#...G.....#",
+    "#......G..#",
+    "#.G...G...#",
+    "#G.......G#",
+    "#...G...G.#",
+    "#..G......#",
+    "#.....G...#",
+    "#G...G...B#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "g1",
+      "at": {
+        "x": 5,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g2",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g3",
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g4",
+      "at": {
+        "x": 7,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g5",
+      "at": {
+        "x": 2,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g6",
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g7",
+      "at": {
+        "x": 1,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g8",
+      "at": {
+        "x": 9,
+        "y": 5
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g9",
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g10",
+      "at": {
+        "x": 8,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g11",
+      "at": {
+        "x": 3,
+        "y": 7
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g12",
+      "at": {
+        "x": 6,
+        "y": 8
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g13",
+      "at": {
+        "x": 1,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "g14",
+      "at": {
+        "x": 5,
+        "y": 9
+      },
+      "check": "enter"
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf1",
+      "at": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "id": "wolf2",
+      "at": {
+        "x": 8,
+        "y": 2
+      }
+    },
+    {
+      "id": "wolf3",
+      "at": {
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "id": "wolf4",
+      "at": {
+        "x": 2,
+        "y": 8
+      }
+    },
+    {
+      "id": "wolf5",
+      "at": {
+        "x": 7,
+        "y": 7
+      }
+    },
+    {
+      "id": "wolf6",
+      "at": {
+        "x": 6,
+        "y": 2
+      }
+    },
+    {
+      "id": "wolf7",
+      "at": {
+        "x": 2,
+        "y": 6
+      }
+    },
+    {
+      "id": "wolf8",
+      "at": {
+        "x": 8,
+        "y": 8
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "kangaroo1",
+      "species": "kangaroo"
+    },
+    {
+      "id": "kangaroo2",
+      "species": "kangaroo"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "kangaroo1",
+      "at": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "animal": "kangaroo2",
+      "at": {
+        "x": 8,
+        "y": 1
+      }
+    }
+  ]
+}

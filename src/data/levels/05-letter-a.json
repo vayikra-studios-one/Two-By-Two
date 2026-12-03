@@ -1,0 +1,92 @@
+{
+  "id": "letter-a",
+  "name": "A is for Ark",
+  "intro": "A wolf guards the middle of the crossbar. Any animal that walks into it is caught, so steer around it.",
+  "map": [
+    "   #S#   ",
+    "  ##.##  ",
+    "  #...#  ",
+    " ##G#G## ",
+    " #..#..# ",
+    " #.....# ",
+    "##G###G##",
+    "#..# #..#",
+    "#B## ##B#"
+  ],
+  "gates": [
+    {
+      "id": "west-leg",
+      "at": {
+        "x": 2,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-leg",
+      "at": {
+        "x": 6,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "left-stroke",
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "right-stroke",
+      "at": {
+        "x": 5,
+        "y": 3
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 4,
+        "y": 0
+      },
+      "queue": [
+        "rabbit1",
+        "penguin1",
+        "rabbit2",
+        "penguin2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "wolf",
+      "at": {
+        "x": 4,
+        "y": 5
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "rabbit1",
+      "species": "rabbit"
+    },
+    {
+      "id": "rabbit2",
+      "species": "rabbit"
+    },
+    {
+      "id": "penguin1",
+      "species": "penguin"
+    },
+    {
+      "id": "penguin2",
+      "species": "penguin"
+    }
+  ]
+}

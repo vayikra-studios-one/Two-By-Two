@@ -1,0 +1,107 @@
+{
+  "id": "the-hunter",
+  "name": "The Hunter",
+  "intro": "The hunter sleeps in the middle chamber; it wakes if a bear comes into its line of sight, and it sees the shield. Three lines of question gates stand between the bears and the ark, whichever way they go. The side roads are hidden but thorny.",
+  "map": [
+    "###########",
+    "#.........#",
+    "##G#####G##",
+    "#.........#",
+    "#.###.###.#",
+    "#T#.....#T#",
+    "#.#.....#.#",
+    "#.###.###.#",
+    "#.........#",
+    "##G#####G##",
+    "#....G....#",
+    "#####B#####",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "north-west",
+      "at": {
+        "x": 2,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "north-east",
+      "at": {
+        "x": 8,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "south-west",
+      "at": {
+        "x": 2,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "south-east",
+      "at": {
+        "x": 8,
+        "y": 9
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ark-door",
+      "at": {
+        "x": 5,
+        "y": 10
+      },
+      "check": "enter"
+    }
+  ],
+  "predators": [
+    {
+      "id": "hunter",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "pursue": true
+    }
+  ],
+  "shields": [
+    {
+      "id": "s1",
+      "at": {
+        "x": 5,
+        "y": 8
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "bear1",
+      "species": "bear"
+    },
+    {
+      "id": "bear2",
+      "species": "bear"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "bear1",
+      "at": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "animal": "bear2",
+      "at": {
+        "x": 9,
+        "y": 1
+      }
+    }
+  ]
+}

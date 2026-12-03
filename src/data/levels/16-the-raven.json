@@ -1,0 +1,84 @@
+{
+  "id": "the-raven",
+  "name": "The Raven",
+  "intro": "Noah sent out a raven, which went to and fro (Genesis 8:7). It doesn't need to board, but it's in the way: move it aside.",
+  "map": [
+    "####S####",
+    "#.......#",
+    "#.......#",
+    "####G####",
+    "###...###",
+    "####G####",
+    "####.####",
+    "####B####",
+    "#########"
+  ],
+  "gates": [
+    {
+      "id": "door",
+      "at": {
+        "x": 4,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "shaft",
+      "at": {
+        "x": 4,
+        "y": 5
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 4,
+        "y": 0
+      },
+      "queue": [
+        "eagle1",
+        "cow1",
+        "cow2",
+        "eagle2"
+      ]
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "raven1",
+      "at": {
+        "x": 4,
+        "y": 6
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "eagle1",
+      "species": "eagle"
+    },
+    {
+      "id": "eagle2",
+      "species": "eagle"
+    },
+    {
+      "id": "cow1",
+      "species": "cow"
+    },
+    {
+      "id": "cow2",
+      "species": "cow"
+    },
+    {
+      "id": "raven1",
+      "species": "raven"
+    }
+  ],
+  "requiredSpecies": [
+    "eagle",
+    "cow"
+  ]
+}

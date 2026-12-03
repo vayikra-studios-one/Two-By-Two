@@ -1,0 +1,71 @@
+{
+  "id": "arrivals",
+  "name": "Arrivals",
+  "intro": "Tap an animal, then tap a square next to it to move (or use the arrow keys). Walk two matching animals together to make a pair, then lead the pair onto the ark. New animals arrive at the green arrow.",
+  "map": [
+    "###S###",
+    "#.....#",
+    "#.....#",
+    "#.....#",
+    "#.....#",
+    "#.....#",
+    "###B###"
+  ],
+  "spawns": [
+    {
+      "id": "north",
+      "at": {
+        "x": 3,
+        "y": 0
+      },
+      "queue": [
+        "giraffe1",
+        "giraffe2",
+        "zebra1",
+        "zebra2"
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "giraffe1",
+      "species": "giraffe"
+    },
+    {
+      "id": "giraffe2",
+      "species": "giraffe"
+    },
+    {
+      "id": "zebra1",
+      "species": "zebra"
+    },
+    {
+      "id": "zebra2",
+      "species": "zebra"
+    },
+    {
+      "id": "monkey1",
+      "species": "monkey"
+    },
+    {
+      "id": "monkey2",
+      "species": "monkey"
+    }
+  ],
+  "initialPieces": [
+    {
+      "animal": "monkey1",
+      "at": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "animal": "monkey2",
+      "at": {
+        "x": 5,
+        "y": 5
+      }
+    }
+  ]
+}

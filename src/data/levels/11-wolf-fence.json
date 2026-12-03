@@ -1,0 +1,152 @@
+{
+  "id": "wolf-fence",
+  "name": "The Wolf Fence",
+  "intro": "A fence of wolves with one question gate. Each shield lets one animal slip through a wolf before it wears off.",
+  "map": [
+    "#S#####S#",
+    "#G.....G#",
+    "#.......#",
+    "#.......#",
+    "#...G...#",
+    "#.......#",
+    "#...G...#",
+    "####B####",
+    "#########"
+  ],
+  "gates": [
+    {
+      "id": "gate",
+      "at": {
+        "x": 4,
+        "y": 4
+      },
+      "check": "enter"
+    },
+    {
+      "id": "west-hall",
+      "at": {
+        "x": 1,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-hall",
+      "at": {
+        "x": 7,
+        "y": 1
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ark-door",
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "west",
+      "at": {
+        "x": 1,
+        "y": 0
+      },
+      "queue": [
+        "cat1",
+        "dog1"
+      ]
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 7,
+        "y": 0
+      },
+      "queue": [
+        "cat2",
+        "dog2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "w1",
+      "at": {
+        "x": 1,
+        "y": 4
+      }
+    },
+    {
+      "id": "w2",
+      "at": {
+        "x": 2,
+        "y": 4
+      }
+    },
+    {
+      "id": "w3",
+      "at": {
+        "x": 3,
+        "y": 4
+      }
+    },
+    {
+      "id": "w5",
+      "at": {
+        "x": 5,
+        "y": 4
+      }
+    },
+    {
+      "id": "w6",
+      "at": {
+        "x": 6,
+        "y": 4
+      }
+    },
+    {
+      "id": "w7",
+      "at": {
+        "x": 7,
+        "y": 4
+      }
+    }
+  ],
+  "shields": [
+    {
+      "id": "left",
+      "at": {
+        "x": 1,
+        "y": 2
+      }
+    },
+    {
+      "id": "right",
+      "at": {
+        "x": 7,
+        "y": 2
+      }
+    }
+  ],
+  "animals": [
+    {
+      "id": "cat1",
+      "species": "cat"
+    },
+    {
+      "id": "cat2",
+      "species": "cat"
+    },
+    {
+      "id": "dog1",
+      "species": "dog"
+    },
+    {
+      "id": "dog2",
+      "species": "dog"
+    }
+  ]
+}

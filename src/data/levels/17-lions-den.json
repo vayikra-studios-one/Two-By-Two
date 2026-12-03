@@ -1,0 +1,193 @@
+{
+  "id": "lions-den",
+  "name": "The Lions' Den",
+  "intro": "Two wolves walk two rows in opposite directions. The way down zig-zags: walk along each wolf's row to the next gap, and the gaps between the rows are question gates. Lions can wrestle a wolf that catches them.",
+  "map": [
+    "#####S#####",
+    "#.........#",
+    "#G#######G#",
+    "#.........#",
+    "#.###.###.#",
+    "#.........#",
+    "###G###G###",
+    "#.........#",
+    "#G###.###G#",
+    "#....B....#",
+    "###########"
+  ],
+  "gates": [
+    {
+      "id": "nw-stair",
+      "at": {
+        "x": 1,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "ne-stair",
+      "at": {
+        "x": 9,
+        "y": 2
+      },
+      "check": "enter"
+    },
+    {
+      "id": "west-gap",
+      "at": {
+        "x": 3,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-gap",
+      "at": {
+        "x": 7,
+        "y": 6
+      },
+      "check": "enter"
+    },
+    {
+      "id": "sw-stair",
+      "at": {
+        "x": 1,
+        "y": 8
+      },
+      "check": "enter"
+    },
+    {
+      "id": "se-stair",
+      "at": {
+        "x": 9,
+        "y": 8
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "top",
+      "at": {
+        "x": 5,
+        "y": 0
+      },
+      "queue": [
+        "lion1",
+        "monkey1",
+        "lion2",
+        "monkey2"
+      ]
+    }
+  ],
+  "predators": [
+    {
+      "id": "upper",
+      "at": {
+        "x": 1,
+        "y": 5
+      },
+      "route": [
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 8,
+          "y": 5
+        },
+        {
+          "x": 9,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "id": "lower",
+      "at": {
+        "x": 9,
+        "y": 7
+      },
+      "route": [
+        {
+          "x": 9,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 7
+        },
+        {
+          "x": 7,
+          "y": 7
+        },
+        {
+          "x": 6,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 4,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 7
+        },
+        {
+          "x": 2,
+          "y": 7
+        },
+        {
+          "x": 1,
+          "y": 7
+        }
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "lion1",
+      "species": "lion"
+    },
+    {
+      "id": "lion2",
+      "species": "lion"
+    },
+    {
+      "id": "monkey1",
+      "species": "monkey"
+    },
+    {
+      "id": "monkey2",
+      "species": "monkey"
+    }
+  ]
+}

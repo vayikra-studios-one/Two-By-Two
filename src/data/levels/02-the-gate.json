@@ -1,0 +1,82 @@
+{
+  "id": "the-gate",
+  "name": "The Question Gate",
+  "intro": "Purple gates ask a question. Answer correctly to pass; a wrong answer just means try again.",
+  "map": [
+    "#########",
+    "#.S...S.#",
+    "#.......#",
+    "##G#G#G##",
+    "#.......#",
+    "#...B...#",
+    "#########"
+  ],
+  "gates": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 4,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "west-door",
+      "at": {
+        "x": 2,
+        "y": 3
+      },
+      "check": "enter"
+    },
+    {
+      "id": "east-door",
+      "at": {
+        "x": 6,
+        "y": 3
+      },
+      "check": "enter"
+    }
+  ],
+  "spawns": [
+    {
+      "id": "west",
+      "at": {
+        "x": 2,
+        "y": 1
+      },
+      "queue": [
+        "elephant1",
+        "cow1"
+      ]
+    },
+    {
+      "id": "east",
+      "at": {
+        "x": 6,
+        "y": 1
+      },
+      "queue": [
+        "elephant2",
+        "cow2"
+      ]
+    }
+  ],
+  "animals": [
+    {
+      "id": "elephant1",
+      "species": "elephant"
+    },
+    {
+      "id": "elephant2",
+      "species": "elephant"
+    },
+    {
+      "id": "cow1",
+      "species": "cow"
+    },
+    {
+      "id": "cow2",
+      "species": "cow"
+    }
+  ]
+}
