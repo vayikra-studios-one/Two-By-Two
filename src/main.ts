@@ -5,6 +5,8 @@ import { GameController } from './game/GameController';
 import { BoardScene } from './game/scenes/BoardScene';
 import { Ui } from './game/ui/Ui';
 import { audio } from './game/audio/AudioEngine';
+import { levelProgress } from './game/ui/levelProgress';
+import { startVayikraBridge } from './vayikraBridge';
 
 const controller = new GameController(LEVELS, { questions: QUESTIONS });
 const parent = document.getElementById('game')!;
@@ -40,6 +42,9 @@ controller.onAnimalTap = (species) => audio.animal(species);
 
 const ui = new Ui(controller);
 ui.showMenu();
+
+// Inside the VAYIKRa app: progress is kept with the player's account and shown on their Profile.
+startVayikraBridge({ total: LEVELS.length, completed: () => levelProgress.completed() });
 
 // Playtest/debug hook: open with ?debug to inspect state from the browser console.
 if (new URLSearchParams(location.search).has('debug')) {

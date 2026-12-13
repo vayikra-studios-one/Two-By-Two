@@ -944,6 +944,7 @@ export class Ui {
     const { required } = boardedCount(this.controller.state);
     $('win-text').textContent = `All ${required} animals are safely aboard the ark.`;
     $('win-next').hidden = !this.controller.hasNextLevel;
+    levelProgress.won(this.controller.levelIndex + 1);
     if (this.controller.hasNextLevel) levelProgress.reach(this.controller.levelIndex + 2);
     // The run moves on now, so "Continue" on the start screen resumes at the next level.
     if (this.run) {
