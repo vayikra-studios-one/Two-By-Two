@@ -2,22 +2,22 @@
  * Keeps this game's progress with the player's VAYIKRa account when it is played inside the
  * VAYIKRa app (app.vayikramedia.com and the phone apps). Played on its own, this does nothing.
  *
- * The app and the game talk by window.postMessage:
+ * The app and the game talk by window.postMessage (the app's docs/studio-games.md):
  *   game → app  { vayikra: 1, type: 'ready' }
  *   app → game  { vayikra: 1, type: 'load', state, updatedAt }   what the account has kept
  *   game → app  { vayikra: 1, type: 'save', total, completed, state, updatedAt }
  *
- * "state" is every localStorage value whose name starts with the prefix, so whatever the game saves
- * is carried to the player's other devices. When the account's copy is newer than this browser's,
- * it replaces this browser's and the game starts again with it.
+ * "state" is every localStorage value whose name starts with PREFIX, so whatever the game saves is
+ * carried to the player's other devices. When the account's copy is newer than this browser's, it
+ * replaces this browser's and the game starts again with it.
  */
+const PREFIX = 'two-by-two:';
+const STAMP = `${PREFIX}vayikra-updated`;
 /** The VAYIKRa app's own addresses: the only ones this game listens to or tells its progress. */
 const APP = /^(https:\/\/(app\.)?vayikramedia\.com|https:\/\/[a-z0-9-]+-vayikra-media\.vercel\.app|capacitor:\/\/localhost|https?:\/\/localhost(:\d+)?)$/;
 
-export function startVayikraBridge(opts: { prefix: string; total: number; completed: () => number[] }): void {
+export function startVayikraBridge(opts: { total: number; completed: () => number[] }): void {
   if (window.parent === window) return; // not inside the app
-  const PREFIX = opts.prefix;
-  const STAMP = `${PREFIX}vayikra-updated`;
   let app: string | null = null;
   let timer = 0;
 

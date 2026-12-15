@@ -1,16 +1,11 @@
 import Phaser from 'phaser';
 import './game/ui/styles.css';
-import { migrate, requestPersistentStorage } from './game/ui/saveGame';
-import './game/ui/scenery.css';
 import { LEVELS, QUESTIONS } from './data';
 import { GameController } from './game/GameController';
 import { BoardScene } from './game/scenes/BoardScene';
 import { Ui } from './game/ui/Ui';
-import { mountAudioCheck } from './game/ui/audioCheck';
-import { TESTING_CSS } from './game/ui/testingStyles';
-import { TESTING } from './env';
 import { audio } from './game/audio/AudioEngine';
-import { completedLevels } from './game/ui/levelProgress';
+import { levelProgress } from './game/ui/levelProgress';
 import { startVayikraBridge } from './vayikraBridge';
 
 const controller = new GameController(LEVELS, { questions: QUESTIONS });
@@ -42,55 +37,19 @@ new ResizeObserver(() => {
   game.scale.resize(s.w * dpr, s.h * dpr);
 }).observe(parent);
 
-migrate(); // convert older saves before anything reads them (v1.19); never clears them
-requestPersistentStorage(); // ask the browser not to clear saved progress
 audio.init();
 controller.onAnimalTap = (species) => audio.animal(species);
 
 const ui = new Ui(controller);
 ui.showMenu();
 
-// The VAYIKRa app (v1.55): inside the app, progress is kept with the player's account
-// and the app's game record shows the levels won. On its own the game is unchanged.
-// Started after the save system has loaded, so start-up housekeeping (such as
-// migrate) never looks like newer progress than the account's.
-startVayikraBridge({ prefix: 'two-by-two:', total: LEVELS.length, completed: completedLevels });
+// Inside the VAYIKRa app: progress is kept with the player's account and shown on their Profile.
+startVayikraBridge({ total: LEVELS.length, completed: () => levelProgress.completed() });
 
-// Testing tools (v1.34). Everything here sits inside `if (TESTING)`, a constant
-// the build fills in, so the live build drops it all (v1.54): the tag, its styles,
-// the audio check panel and the ?debug hook. The Testing buttons themselves are
-// left out of the live page (vite.config.ts).
-if (TESTING) {
-  const style = document.createElement('style');
-  style.textContent = TESTING_CSS;
-  document.head.append(style);
-  document.body.classList.add('testing-build'); // v1.37: e.g. the Testing tools' card
-  const tag = document.createElement('div');
-  tag.className = 'build-tag';
-  tag.textContent = 'TESTING';
-  tag.setAttribute('aria-hidden', 'true');
-  document.body.append(tag);
-
-  // Audio check panel (v1.32): the Testing button on the start screen, or ?audiocheck.
-  let audioCheck = false;
-  const openAudioCheck = () => {
-    if (audioCheck) return;
-    audioCheck = true;
-    mountAudioCheck(() => (audioCheck = false));
-  };
-  document.getElementById('btn-audio-check')?.addEventListener('click', openAudioCheck);
-  if (new URLSearchParams(location.search).has('audiocheck')) openAudioCheck();
-
-  // Playtest/debug hook: open with ?debug to inspect state from the browser console.
-  if (new URLSearchParams(location.search).has('debug')) {
-    (window as unknown as Record<string, unknown>).__ark = { controller, game, audio, questions: QUESTIONS };
-  }
+// Playtest/debug hook: open with ?debug to inspect state from the browser console.
+if (new URLSearchParams(location.search).has('debug')) {
+  (window as unknown as Record<string, unknown>).__ark = { controller, game, audio, questions: QUESTIONS };
 }
 
 // Fonts load asynchronously; redraw board labels once they are ready.
-// The event carries the sizes Phaser's own resize sends: its cameras read them,
-// and without them a page in a frame (the VAYIKRa app) logged an error (v1.55).
-document.fonts?.ready.then(() => {
-  const sc = game.scale;
-  sc.emit(Phaser.Scale.Events.RESIZE, sc.gameSize, sc.baseSize, sc.displaySize, sc.width, sc.height);
-});
+document.fonts?.ready.then(() => game.scale.emit(Phaser.Scale.Events.RESIZE));
