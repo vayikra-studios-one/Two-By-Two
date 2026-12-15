@@ -1,7 +1,7 @@
 {
   "id": "gatefield",
   "name": "The Gatefield",
-  "intro": "Bands of question gates stand between the kangaroos and the ark, and wolves lie in wait. Bring the pair together, then pick a safe way through.",
+  "theme": "meadow",
   "map": [
     "###########",
     "#....G...G#",
@@ -195,6 +195,22 @@
     {
       "id": "kangaroo2",
       "species": "kangaroo"
+    },
+    {
+      "id": "rabbit1",
+      "species": "rabbit"
+    },
+    {
+      "id": "rabbit2",
+      "species": "rabbit"
+    },
+    {
+      "id": "frog1",
+      "species": "frog"
+    },
+    {
+      "id": "frog2",
+      "species": "frog"
     }
   ],
   "initialPieces": [
@@ -210,6 +226,34 @@
       "at": {
         "x": 8,
         "y": 1
+      }
+    },
+    {
+      "animal": "rabbit1",
+      "at": {
+        "x": 1,
+        "y": 3
+      }
+    },
+    {
+      "animal": "rabbit2",
+      "at": {
+        "x": 9,
+        "y": 7
+      }
+    },
+    {
+      "animal": "frog1",
+      "at": {
+        "x": 4,
+        "y": 8
+      }
+    },
+    {
+      "animal": "frog2",
+      "at": {
+        "x": 7,
+        "y": 4
       }
     }
   ]

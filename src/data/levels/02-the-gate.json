@@ -1,25 +1,18 @@
 {
   "id": "the-gate",
   "name": "The Question Gate",
-  "intro": "Purple gates ask a question. Answer correctly to pass; a wrong answer just means try again.",
+  "theme": "meadow",
+  "tutorial": "basics",
   "map": [
     "#########",
-    "#.S...S.#",
-    "#.......#",
-    "##G#G#G##",
+    "#.S.#.S.#",
+    "#...#...#",
+    "##G###G##",
     "#.......#",
     "#...B...#",
     "#########"
   ],
   "gates": [
-    {
-      "id": "middle",
-      "at": {
-        "x": 4,
-        "y": 3
-      },
-      "check": "enter"
-    },
     {
       "id": "west-door",
       "at": {

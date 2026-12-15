@@ -42,6 +42,8 @@ export class GameController {
   rules: ModeRules = MODES.easy;
   /** A Custom run's question pool (any difficulty); null = the rules' difficulty from the full bank. */
   pool: readonly Question[] | null = null;
+  /** Which questions are still undiscovered, to favour them at gates (v1.33); null = no preference. */
+  isNew: ((id: string) => boolean) | null = null;
 
   /** Called when the player taps an animal to select or deselect it (for its call). */
   onAnimalTap: ((species: string) => void) | null = null;
@@ -49,6 +51,10 @@ export class GameController {
   /** Set by the UI while a menu or dialog covers the board: patrols wait. */
   paused = false;
 
+  /** The last level start was a retry of the same level, for its animation (v1.16). */
+  retrying = false;
+  /** Direction of the last move tried, for the bump animation (v1.14). */
+  lastMoveDir: Direction = 'down';
   private listeners: Listener[] = [];
   private patrolTimer = 0;
   private lastBeat = 0;
@@ -65,6 +71,8 @@ export class GameController {
   }
 
   startLevel(index: number): void {
+    // Playing the same level again (Try again, Restart, R, Play again) is a retry (v1.16).
+    this.retrying = this.state !== undefined && index === this.levelIndex;
     this.levelIndex = index;
     this.level = this.levels[index]!;
     // A fresh seed each play keeps questions varied; tests use fixed seeds.
@@ -168,6 +176,46 @@ export class GameController {
     this.select(tapped ? tapped.id : null);
   }
 
+  /**
+   * Touch screens (v1.12): a tap only selects. Tap an animal to select it, tap it
+   * again to let go. Tapping anywhere else does nothing, except while the selected
+   * animal is stuck in a thorn bush: then any tap that isn't on another animal is
+   * a struggle (as a move would be). Moving is by swiping (see `swipe`).
+   */
+  touchTap(c: Coord): void {
+    if (this.state.pending || this.state.status !== 'playing' || this.state.fight) return;
+    const tapped = pieceAt(this.state, c);
+    const sel = this.selected ? this.state.pieces[this.selected] : undefined;
+    if (tapped && tapped.id !== sel?.id) {
+      this.animalTapped(tapped.members[0]);
+      this.select(tapped.id);
+      return;
+    }
+    if (sel?.trapped) {
+      this.moveSelected('up'); // a struggle: the direction doesn't matter
+      return;
+    }
+    if (tapped) {
+      this.animalTapped(tapped.members[0]);
+      this.select(null);
+    }
+  }
+
+  /**
+   * Touch screens (v1.12): a swipe anywhere moves the selected animal one square
+   * that way. With nothing selected, a swipe that starts on an animal picks it up
+   * and moves it.
+   */
+  swipe(dir: Direction, from: Coord): void {
+    if (this.state.pending || this.state.status !== 'playing' || this.state.fight) return;
+    if (!this.selected || !this.state.pieces[this.selected]) {
+      const start = pieceAt(this.state, from);
+      if (!start) return;
+      this.select(start.id);
+    }
+    this.moveSelected(dir);
+  }
+
   private animalTapped(animalId: string): void {
     const species = this.state.animals[animalId]?.species;
     if (species) this.onAnimalTap?.(species);
@@ -212,7 +260,9 @@ export class GameController {
   }
 
   private dispatch(action: Action): readonly GameEvent[] {
-    const ctx = this.pool ? { questions: this.pool, anyDifficulty: true } : this.ctx;
+    const base = this.pool ? { questions: this.pool, anyDifficulty: true } : this.ctx;
+    const ctx = this.isNew ? { ...base, isNew: this.isNew } : base;
+    if (action.type === 'move') this.lastMoveDir = action.dir; // so a bump can lean the right way
     const { state, events } = applyAction(this.state, action, ctx);
     if (state === this.state && events.length === 0) return events; // e.g. a tick with nothing to move
     this.state = state;

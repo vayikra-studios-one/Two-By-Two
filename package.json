@@ -4,13 +4,16 @@
   "description": "Noah's Ark animal-pairing puzzle (Phaser 3 + TypeScript)",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate && tsc --noEmit && vite build",
+    "build": "npm run build:live",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "validate": "vitest run src/core/__tests__/levels.test.ts",
-    "simulate": "vite build --ssr tools/simulate.ts --outDir dist-tools --emptyOutDir --logLevel warn && node dist-tools/simulate.js"
+    "simulate": "vite build --ssr tools/simulate.ts --outDir dist-tools --emptyOutDir --logLevel warn && node dist-tools/simulate.js",
+    "build:live": "npm run validate && tsc --noEmit && vite build --mode live",
+    "build:testing": "npm run validate && tsc --noEmit && vite build --mode testing",
+    "bundle": "npm run build:live && npm run build:testing && python3 scripts/bundle_single.py"
   },
   "dependencies": {
     "phaser": "^3.90.0"

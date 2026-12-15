@@ -18,9 +18,20 @@ describe('run rules', () => {
     expect([1, 4, 5, 7, 10, 14, 15].map((n) => checkpointFor(n, 'easy'))).toEqual([1, 1, 5, 5, 10, 10, 15]);
     expect([1, 9, 10, 15].map((n) => checkpointFor(n, 'expert'))).toEqual([1, 1, 10, 10]);
     expect([1, 9, 15].map((n) => checkpointFor(n, 'scholar'))).toEqual([1, 1, 1]);
-    expect(checkpointsUpTo(15, 'hard')).toEqual([1, 5, 10, 15]);
-    expect(checkpointsUpTo(15, 'expert')).toEqual([1, 10]);
+    expect(checkpointsUpTo(16, 'hard')).toEqual([1, 5, 10, 15]);
+    expect(checkpointsUpTo(16, 'expert')).toEqual([1, 10]);
     expect(checkpointsUpTo(15, 'scholar')).toEqual([1]);
+  });
+
+  it('never makes the final level a preset checkpoint (v1.15)', () => {
+    expect(checkpointsUpTo(20, 'easy')).toEqual([1, 5, 10, 15]);
+    expect(checkpointsUpTo(20, 'expert')).toEqual([1, 10]);
+    expect(checkpointFor(20, 'easy', 20)).toBe(15);
+    expect(checkpointFor(20, 'expert', 20)).toBe(10);
+    expect(checkpointFor(19, 'easy', 20)).toBe(15);
+    expect(loseLife({ mode: 'expert', level: 20, lives: 1 }, 20).run.level).toBe(10);
+    // Chosen custom checkpoints stay as chosen, the last level included.
+    expect(checkpointsUpTo(20, { ...MODES.easy, checkpointLevels: [1, 20] })).toEqual([1, 20]);
   });
 
   it('losing a life retries the level until lives run out, then returns to the checkpoint with full lives', () => {
@@ -59,8 +70,8 @@ describe('Custom runs (v1.4)', () => {
   it('checkpoint presets match the built-in modes, and custom levels always include level 1', async () => {
     const { customRules, DEFAULT_CUSTOM } = await import('../run');
     const r = (checkpoints: Parameters<typeof customRules>[0]['checkpoints']) => customRules({ ...DEFAULT_CUSTOM, checkpoints });
-    expect(checkpointsUpTo(20, r({ kind: 'every5' }))).toEqual([1, 5, 10, 15, 20]);
-    expect(checkpointsUpTo(20, r({ kind: 'every10' }))).toEqual([1, 10, 20]);
+    expect(checkpointsUpTo(20, r({ kind: 'every5' }))).toEqual([1, 5, 10, 15]); // never the last level (v1.15)
+    expect(checkpointsUpTo(20, r({ kind: 'every10' }))).toEqual([1, 10]);
     expect(checkpointsUpTo(20, r({ kind: 'none' }))).toEqual([1]);
     const picked = r({ kind: 'levels', levels: [7, 3, 12] });
     expect(checkpointsUpTo(20, picked)).toEqual([1, 3, 7, 12]);

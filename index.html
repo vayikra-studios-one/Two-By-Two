@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#123b4a" />
-    <title>Two By Two</title>
+    <title>%APP_TITLE%</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,34 +12,29 @@
   <body>
     <!-- Ark artwork, drawn once and reused by the menu and dialogs -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <symbol id="ark-art" viewBox="0 0 160 104">
-        <path d="M6 86 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t8 -1 v19 H6 z" fill="#5fa7c4"/>
-        <path d="M2 94 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t18 0 v10 H2 z" fill="#3f86a6"/>
-        <path d="M12 52 H148 L134 80 Q80 92 26 80 Z" fill="#a86f3d"/>
-        <path d="M16 60 H144 M20 68 H140 M25 76 H135" stroke="#7d4f27" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-        <path d="M12 52 H148 L145 58 H15 Z" fill="#6e4524"/>
-        <rect x="44" y="28" width="72" height="25" rx="2" fill="#c99158"/>
-        <path d="M44 34 H116 M44 41 H116 M44 48 H116" stroke="#ad7642" stroke-width="1.6" fill="none"/>
-        <path d="M36 30 L80 8 L124 30 Z" fill="#6e4524"/>
-        <path d="M36 30 L80 8 L124 30" stroke="#4e2f16" stroke-width="3" stroke-linejoin="round" fill="none"/>
-        <circle cx="58" cy="40" r="5" fill="#3a2a1e"/>
-        <circle cx="102" cy="40" r="5" fill="#3a2a1e"/>
-        <rect x="74" y="34" width="12" height="19" rx="6" fill="#4e2f16"/>
-        <path d="M80 8 V2" stroke="#4e2f16" stroke-width="3" stroke-linecap="round"/>
-        <path d="M118 56 l12 -28 l3 1 l-9 27 z" fill="#8a5a2e"/>
-      </symbol>
     </svg>
 
     <div id="app">
+      <!-- Level scenery (v1.14): sky, silhouettes and weather behind the board. -->
+      <!-- A difficulty unlocked mid-level (v1.18): a small notice at the top, out of the way. -->
+      <div id="unlock-toast" class="unlock-toast" hidden role="status" aria-live="polite"><span class="ut-star" aria-hidden="true">✦</span><span id="unlock-toast-text"></span><span class="ut-star" aria-hidden="true">✦</span></div>
+      <div id="scenery" aria-hidden="true"><div class="sc-far"></div><div class="sc-near"></div><div class="sc-fx"></div><div class="sc-rain"></div></div>
       <header id="hud" hidden>
-        <button id="btn-menu" class="hud-btn" aria-label="Levels">☰</button>
+        <!-- v1.46: the ☰ opens a quick wheel (music, sound, back to the menu) fanned round the top-left corner. -->
+        <button id="btn-menu" class="wood-btn" aria-label="Quick menu" aria-expanded="false" data-icon="burger" data-sfx="none"></button>
         <div class="hud-title">
           <div id="hud-level" class="hud-level"></div>
           <div id="hud-count" class="hud-count"></div>
           <div id="hud-lives" class="hud-lives" aria-live="polite"></div>
         </div>
-        <button id="btn-restart" class="hud-btn" aria-label="Restart level">↻</button>
+        <button id="btn-restart" class="wood-btn" aria-label="Restart level" data-icon="retry"></button>
       </header>
+      <div id="quick-wheel" class="quick-wheel" hidden>
+        <div class="qw-disc" aria-hidden="true"></div>
+        <button class="wood-btn qw-btn" data-toggle="music" data-sfx="none" style="--a: 15deg; --i: 0"></button>
+        <button class="wood-btn qw-btn" data-toggle="sfx" data-sfx="none" style="--a: 45deg; --i: 1"></button>
+        <button id="wheel-exit" class="wood-btn qw-btn" data-icon="exit" aria-label="Back to the main menu" style="--a: 75deg; --i: 2"></button>
+      </div>
 
       <!-- Keyboard legend (v1.2): shown during play on wide screens with a keyboard. -->
       <aside id="keys" class="key-legend" aria-label="Keyboard controls">
@@ -62,14 +57,40 @@
 
       <section id="menu" class="overlay">
         <div class="panel menu-panel">
-          <svg class="menu-ark" role="img" aria-label="Noah's ark"><use href="#ark-art" /></svg>
+          <!-- v1.37: the same moving scene as the level complete card. -->
+          <svg class="menu-ark win-scene" viewBox="0 0 160 104" role="img" aria-label="Noah's ark on the water">
+            <defs><clipPath id="menu-scene-clip"><rect x="0" y="0" width="160" height="104" rx="6" /></clipPath></defs>
+            <g clip-path="url(#menu-scene-clip)">
+              <g class="ws-back"><path d="M-80 86 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V104 H-80 z" fill="#5fa7c4"/></g>
+              <g class="ws-ark">
+                <path d="M12 52 H148 L134 80 Q80 92 26 80 Z" fill="#a86f3d"/>
+                <path d="M16 60 H144 M20 68 H140 M25 76 H135" stroke="#7d4f27" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <path d="M12 52 H148 L145 58 H15 Z" fill="#6e4524"/>
+                <rect x="44" y="28" width="72" height="25" rx="2" fill="#c99158"/>
+                <path d="M44 34 H116 M44 41 H116 M44 48 H116" stroke="#ad7642" stroke-width="1.6" fill="none"/>
+                <path d="M36 30 L80 8 L124 30 Z" fill="#6e4524"/>
+                <path d="M36 30 L80 8 L124 30" stroke="#4e2f16" stroke-width="3" stroke-linejoin="round" fill="none"/>
+                <circle cx="58" cy="40" r="5" fill="#3a2a1e"/>
+                <circle cx="102" cy="40" r="5" fill="#3a2a1e"/>
+                <rect x="74" y="34" width="12" height="19" rx="6" fill="#4e2f16"/>
+                <path d="M80 8 V2" stroke="#4e2f16" stroke-width="3" stroke-linecap="round"/>
+                <path d="M118 56 l12 -28 l3 1 l-9 27 z" fill="#8a5a2e"/>
+              </g>
+              <g class="ws-front"><path d="M-80 94 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V104 H-80 z" fill="#3f86a6"/></g>
+            </g>
+          </svg>
           <h1>Two By Two</h1>
-          <p class="subtitle">Pair up the animals and lead them onto the ark.</p>
 
           <button id="btn-continue" class="primary-btn continue-btn" hidden></button>
 
           <div class="difficulty-row">
-            <h2>Difficulty</h2>
+            <!-- v1.35: the question log button sits where the "Difficulty" heading was. -->
+            <button id="btn-log" class="secondary-btn log-open-btn">Questions</button>
+            <!-- v1.46: music and sound as square buttons between Questions and the difficulty. -->
+            <span class="menu-audio" role="group" aria-label="Sound">
+              <button class="wood-btn" data-toggle="music" data-sfx="none"></button>
+              <button class="wood-btn" data-toggle="sfx" data-sfx="none"></button>
+            </span>
             <button id="btn-difficulty" class="secondary-btn difficulty-btn"><span id="difficulty-name">Easy</span> <span aria-hidden="true">▸</span></button>
           </div>
           <p id="mode-info" class="mode-info"></p>
@@ -77,18 +98,17 @@
           <h2>Levels</h2>
           <ol id="level-list" class="level-list"></ol>
 
-          <div class="log-tools menu-tools">
+          <!--testing:start--><!-- Testing build only (v1.34). Since v1.54 the live build leaves everything between these markers out. -->
+          <div class="log-tools menu-tools" data-testing>
             <span class="log-tools-label">Testing</span>
             <button id="btn-bypass" class="secondary-btn small-btn" aria-pressed="false">Level locks: On</button>
-            <button id="btn-reset-levels" class="secondary-btn small-btn">Reset unlocked stages</button>
-          </div>
+            <button id="btn-audio-check" class="secondary-btn small-btn">Audio check</button>
+          </div><!--testing:end-->
 
-          <button id="btn-log" class="secondary-btn log-open-btn">Question log</button>
 
-          <div class="sound-toggles" role="group" aria-label="Sound">
-            <button id="btn-music" class="secondary-btn small-btn" data-sfx="none" aria-pressed="true">Music: On</button>
-            <button id="btn-sfx" class="secondary-btn small-btn" data-sfx="none" aria-pressed="true">Sound effects: On</button>
-          </div>
+
+          <!-- A player feature in both builds (v1.34; moved out of the Testing box). Asks first. -->
+          <button id="btn-reset-levels" class="secondary-btn small-btn reset-progress-btn">Reset progress</button>
         </div>
       </section>
 
@@ -96,17 +116,17 @@
         <div class="panel log-panel">
           <div class="log-sticky">
             <header class="log-top">
-              <h2 id="log-title">Question log</h2>
-              <button id="log-close" data-sfx="close" class="hud-btn log-close" aria-label="Close question log">✕</button>
+              <h2 id="log-title">Questions</h2>
+              <button id="log-close" data-sfx="pop-close" class="hud-btn log-close" aria-label="Close Questions">✕</button>
             </header>
             <input id="log-search" class="log-search" type="search" placeholder="Search questions…" aria-label="Search questions (matches any word)" autocomplete="off" />
           </div>
           <p class="log-blurb">The questions in Two By Two are based on the stories in Genesis 1–11.</p>
           <div class="segmented log-filters" role="radiogroup" aria-label="Difficulty">
             <button role="radio" data-log-filter="all" aria-checked="true">All</button>
-            <button role="radio" data-log-filter="easy" aria-checked="false">Easy</button>
-            <button role="radio" data-log-filter="medium" aria-checked="false">Medium</button>
-            <button role="radio" data-log-filter="hard" aria-checked="false">Hard</button>
+            <button role="radio" data-log-filter="easy" data-difficulty="easy" aria-checked="false">Easy</button>
+            <button role="radio" data-log-filter="medium" data-difficulty="medium" aria-checked="false">Medium</button>
+            <button role="radio" data-log-filter="hard" data-difficulty="hard" aria-checked="false">Hard</button>
           </div>
           <div id="log-views" class="log-views" role="radiogroup" aria-label="Collection"></div>
           <form id="log-new" class="log-new" hidden>
@@ -115,16 +135,17 @@
             <button type="button" id="log-new-cancel" class="link-btn">Cancel</button>
           </form>
           <div id="log-view-tools" class="log-view-tools" hidden>
-            <button type="button" id="log-rename" class="link-btn">Rename</button>
-            <button type="button" id="log-delete" class="link-btn danger">Delete collection</button>
+            <button type="button" id="log-rename" class="secondary-btn small-btn">Rename</button>
+            <button type="button" id="log-delete" class="secondary-btn small-btn danger-btn">Delete collection</button>
           </div>
           <p id="log-count" class="log-count"></p>
           <ol id="log-list" class="log-list"></ol>
-          <div class="log-tools">
+          <!--testing:start-->
+          <div class="log-tools" data-testing>
             <span class="log-tools-label">Testing</span>
             <button id="log-reveal" class="secondary-btn small-btn">Reveal all</button>
             <button id="log-reset" class="secondary-btn small-btn">Hide all / reset progress</button>
-          </div>
+          </div><!--testing:end-->
         </div>
       </section>
 
@@ -146,13 +167,15 @@
       </section>
 
       <section id="struggle" class="overlay struggle-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="struggle-title">
+        <!-- v1.33: just the meter, the count and the countdown; "BREAK FREE!" shows on the board. -->
         <div class="panel struggle-panel">
-          <h2 id="struggle-title">Power struggle!</h2>
-          <p id="struggle-text" class="struggle-text"></p>
+          <h2 id="struggle-title" class="visually-hidden">Break free</h2>
           <div class="struggle-meter" aria-hidden="true"><div id="struggle-fill" class="struggle-fill"></div></div>
-          <div class="struggle-count"><span id="struggle-count">0</span> / <span id="struggle-needed">0</span> pushes</div>
+          <div class="struggle-row">
+            <span class="struggle-count"><span id="struggle-count">0</span> / <span id="struggle-needed">0</span></span>
+            <span id="struggle-secs" class="struggle-secs">0.0</span>
+          </div>
           <div class="struggle-timer" aria-hidden="true"><div id="struggle-time" class="struggle-time"></div></div>
-          <div class="struggle-hint">Tap anywhere, or press <kbd>←</kbd> <kbd>→</kbd></div>
         </div>
       </section>
 
@@ -174,7 +197,13 @@
               <button type="button" id="dm-lives-up" class="hud-btn" aria-label="More lives">+</button>
             </div>
             <h3>Wolf speed</h3>
-            <p class="dm-note">Normal (the same as Easy to Hard). More choices to come.</p>
+            <!-- v1.50: relative to Easy's wolves. Coloured like the difficulty picker. -->
+            <div id="dm-wolf" class="segmented four" role="radiogroup" aria-label="Wolf speed">
+              <button role="radio" data-wolf="slow" data-tone="easy">Slow<small>0.5×</small></button>
+              <button role="radio" data-wolf="normal" data-tone="medium">Normal<small>1×</small></button>
+              <button role="radio" data-wolf="fast" data-tone="hard">Fast<small>2×</small></button>
+              <button role="radio" data-wolf="unreal" data-tone="expert">Unreal<small>3×</small></button>
+            </div>
             <h3>Checkpoints</h3>
             <div id="dm-checkpoints" class="segmented four" role="radiogroup" aria-label="Checkpoints">
               <button role="radio" data-cp="every5">Every 5</button>
@@ -186,6 +215,18 @@
             <p id="dm-cp-note" class="dm-note"></p>
           </div>
           <button id="dm-done" class="primary-btn" data-sfx="close">Done</button>
+        </div>
+      </section>
+
+      <!-- Reset progress needs a yes (v1.31). Sits over the menu. -->
+      <section id="reset-confirm" class="overlay confirm-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-body">
+        <div class="panel pause-panel confirm-panel">
+          <h2 id="reset-title">Reset progress?</h2>
+          <p id="reset-body" class="confirm-body">This locks every stage after the first and forgets which questions you've discovered and how you answered them. Your library and settings stay. It can't be undone.</p>
+          <div class="win-actions">
+            <button id="btn-reset-cancel" class="primary-btn" data-sfx="close">Cancel</button>
+            <button id="btn-reset-confirm" class="secondary-btn danger-btn">Reset progress</button>
+          </div>
         </div>
       </section>
 
@@ -202,9 +243,33 @@
 
       <section id="win" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="win-title">
         <div class="panel win-panel">
-          <svg class="win-ark" role="img" aria-label="Noah's ark"><use href="#ark-art" /></svg>
+          <!-- v1.33: the ark rides on its own; two layers of water roll past it at their own pace (seamless since v1.37). -->
+          <svg class="win-ark win-scene" viewBox="0 0 160 104" role="img" aria-label="Noah's ark on the water">
+            <defs><clipPath id="win-scene-clip"><rect x="0" y="0" width="160" height="104" rx="6" /></clipPath></defs>
+            <g clip-path="url(#win-scene-clip)">
+              <g class="ws-back"><path d="M-80 86 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V104 H-80 z" fill="#5fa7c4"/></g>
+              <g class="ws-ark">
+                <path d="M12 52 H148 L134 80 Q80 92 26 80 Z" fill="#a86f3d"/>
+                <path d="M16 60 H144 M20 68 H140 M25 76 H135" stroke="#7d4f27" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <path d="M12 52 H148 L145 58 H15 Z" fill="#6e4524"/>
+                <rect x="44" y="28" width="72" height="25" rx="2" fill="#c99158"/>
+                <path d="M44 34 H116 M44 41 H116 M44 48 H116" stroke="#ad7642" stroke-width="1.6" fill="none"/>
+                <path d="M36 30 L80 8 L124 30 Z" fill="#6e4524"/>
+                <path d="M36 30 L80 8 L124 30" stroke="#4e2f16" stroke-width="3" stroke-linejoin="round" fill="none"/>
+                <circle cx="58" cy="40" r="5" fill="#3a2a1e"/>
+                <circle cx="102" cy="40" r="5" fill="#3a2a1e"/>
+                <rect x="74" y="34" width="12" height="19" rx="6" fill="#4e2f16"/>
+                <path d="M80 8 V2" stroke="#4e2f16" stroke-width="3" stroke-linecap="round"/>
+                <path d="M118 56 l12 -28 l3 1 l-9 27 z" fill="#8a5a2e"/>
+              </g>
+              <g class="ws-front"><path d="M-80 94 q10 -7 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V104 H-80 z" fill="#3f86a6"/></g>
+            </g>
+          </svg>
           <h2 id="win-title">All aboard!</h2>
           <p id="win-text"></p>
+          <!-- Unlock progress (v1.18): how close the next difficulty is, with "+x" for this level's discoveries. -->
+          <!-- One meter, or two (v1.37: any questions and hard questions both moved). Built in Ui.renderUnlockProgress. -->
+          <div id="win-unlock" class="win-unlock" hidden></div>
           <div id="win-difficulty-wrap" class="win-difficulty">
             <h3>Question difficulty for the next level</h3>
             <div class="segmented" data-difficulty-picker role="radiogroup" aria-label="Question difficulty for the next level">
@@ -214,10 +279,24 @@
             </div>
           </div>
           <div class="win-actions">
-            <button id="win-next" class="primary-btn">Next level</button>
-            <button id="win-replay" class="secondary-btn">Play again</button>
-            <button id="win-menu" class="link-btn">All levels</button>
+            <button id="win-next" class="primary-btn go-btn">Next level</button>
+            <div class="win-actions-row">
+              <button id="win-replay" class="secondary-btn">Play again</button>
+              <button id="win-menu" class="secondary-btn">All levels</button>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <!-- A difficulty unlocked (v1.18): the celebration after the level is cleared. -->
+      <section id="unlocked" class="overlay unlocked-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="unlocked-title">
+        <div id="unlocked-confetti" class="confetti" aria-hidden="true"></div>
+        <div class="panel unlocked-panel">
+          <div class="unlocked-badge" aria-hidden="true">★</div>
+          <p class="unlocked-kicker">New difficulty unlocked!</p>
+          <h2 id="unlocked-title"></h2>
+          <p id="unlocked-text"></p>
+          <button id="unlocked-ok" class="primary-btn">Wonderful!</button>
         </div>
       </section>
 
@@ -229,7 +308,7 @@
           <div id="lost-lives" class="lost-lives" aria-hidden="true"></div>
           <div class="win-actions">
             <button id="lost-restart" class="primary-btn">Try again</button>
-            <button id="lost-menu" class="link-btn">All levels</button>
+            <button id="lost-menu" class="secondary-btn">All levels</button>
           </div>
         </div>
       </section>

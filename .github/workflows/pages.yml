@@ -1,7 +1,7 @@
-# Builds the game and publishes it with GitHub Pages at
-# https://vayikra-studios-one.github.io/Noah-s-Ark/ every time main changes.
-# (Settings → Pages → Source must be "GitHub Actions".)
-name: Publish to GitHub Pages
+# Publishes the live build of Two By Two to GitHub Pages (v1.55), where the
+# VAYIKRa app finds it: https://vayikra-studios-one.github.io/Two-By-Two/
+# Runs on every push to main, or by hand from the Actions tab.
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -27,12 +27,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-      # The cover picture the VAYIKRa app shows for the game (cover.png at the top of the repository)
-      - run: if [ -f cover.png ]; then cp cover.png dist/cover.png; fi
+      - run: npm test
+      - run: npm run build:live
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist-live
 
   deploy:
     needs: build

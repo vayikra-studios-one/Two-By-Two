@@ -1,7 +1,7 @@
 /**
  * Expert-difficulty player simulator (v1.7).
  *
- * Plays whole Expert runs (level 1 to 20, 3 lives, checkpoints at 1, 10 and 20,
+ * Plays whole Expert runs (level 1 to 20, 3 lives, checkpoints at 1 and 10,
  * wolves 10% quicker, hard questions) through the real game engine, with a
  * simulated player who follows each level's known winning route and answers each
  * gate question correctly with a fixed probability.
@@ -13,7 +13,7 @@
  * - Movement is perfect: the player knows the route. Only answering is uncertain.
  * - In most levels the wolves freeze while a question (or the wrong-answer card) is
  *   open, so a wrong answer costs time only. In levels where wolves keep walking
- *   during questions (8, 13, 19) every second spent answering gives the wolf a
+ *   during questions (8, 14, 19 since v1.33) every second spent answering gives the wolf a
  *   step, so slow or wrong answers can get an animal caught.
  * - In those levels the player uses the hurry warning: before each move (and before
  *   asking again after a wrong answer) they judge whether carrying on to the next
@@ -354,7 +354,7 @@ export function simulateRun(skill: Skill, seed: number): RunResult {
       livesLost[levelNo]++;
       const where = `${levelNo}|${a.lostAt ?? 'on the board'}`;
       lostAt[where] = (lostAt[where] ?? 0) + 1;
-      const r = loseLife(run);
+      const r = loseLife(run, n);
       if (r.outcome === 'checkpoint') ranOut[levelNo]++;
       run = r.run;
     }

@@ -1,7 +1,7 @@
 {
   "id": "door-in-the-side",
-  "name": "The Door in the Side",
-  "intro": "\"Set the door of the ark in its side\" (Genesis 6:16). The ark rests in the middle of the plain, and its only door faces south. A wolf walks the inner ring past the door, a raven sits on the doorstep, and another wolf sleeps on the south road.",
+  "name": "The Lord Shut Them In",
+  "theme": "storm",
   "map": [
     "#####S#####",
     "#.........#",

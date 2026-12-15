@@ -1,7 +1,8 @@
 {
   "id": "ararat",
   "name": "Mount Ararat",
-  "intro": "Partners arrive on opposite peaks. Bring them down through the gates to meet in the valley. The left gate asks on the way in; the right gate asks on the way out.",
+  "theme": "mountain",
+  "tutorial": "basics",
   "map": [
     " #S#   #S# ",
     "##.#####.##",
@@ -27,7 +28,7 @@
         "x": 7,
         "y": 4
       },
-      "check": "exit"
+      "check": "enter"
     },
     {
       "id": "ark-step",

@@ -1,7 +1,8 @@
 {
   "id": "arrivals",
   "name": "Arrivals",
-  "intro": "Tap an animal, then tap a square next to it to move (or use the arrow keys). Walk two matching animals together to make a pair, then lead the pair onto the ark. New animals arrive at the green arrow.",
+  "theme": "meadow",
+  "tutorial": "basics",
   "map": [
     "###S###",
     "#.....#",

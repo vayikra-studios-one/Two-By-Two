@@ -95,7 +95,8 @@ export function playNote(ctx: Ctx, out: AudioNode, t: number, e: NoteEvent): voi
 const TAIL_SECONDS = 5;
 
 /**
- * Renders the loop offline (v1.3), in small chunks so the page never stalls:
+ * Renders the loop offline (v1.3; since v1.32 only used by
+ * scripts/render_music/render.cjs at build time), in small chunks so the page never stalls:
  * notes are added a few bars at a time while the render is paused.
  * - `first`: one pass on its own, for the first time round after the live music
  *   (whose last notes are still ringing, so nothing is added at its start).
@@ -132,110 +133,4 @@ export async function renderLoop(sampleRate: number): Promise<{ first: AudioBuff
   const loop = new AudioBuffer({ numberOfChannels: 1, length: len, sampleRate });
   loop.copyToChannel(looped, 0);
   return { first, loop };
-}
-
-/**
- * Background music (v1.3). It starts at once, played note by note from a timer
- * with a generous lookahead, while the whole loop is rendered in the background.
- * At the next loop boundary after that's ready, it switches to playing the
- * rendered loop on repeat, which runs entirely on the audio thread: no timer and
- * no new audio nodes, so nothing on the page can make it stutter.
- *
- * Earlier versions only had the live player, with a 0.3 s lookahead, creating
- * around 25 audio nodes a second. Any pause on the page longer than 0.3 s (a
- * garbage collection, a heavy redraw, a busy computer) made notes late, which is
- * heard as stutter.
- */
-export class MusicPlayer {
-  private static readonly LOOKAHEAD = 1.0;
-  private readonly events = loopEvents();
-  private timer = 0;
-  private loopStart = 0;
-  private next = 0;
-  /** Live notes are scheduled only before this time (set when the rendered loop takes over). */
-  private liveUntil = Infinity;
-  private rendered: Promise<{ first: AudioBuffer; loop: AudioBuffer }> | null = null;
-  private sources: AudioBufferSourceNode[] = [];
-  private wanted = false;
-
-  constructor(
-    private readonly ctx: AudioContext,
-    private readonly out: AudioNode,
-  ) {}
-
-  get playing(): boolean {
-    return this.wanted;
-  }
-
-  start(): void {
-    if (this.wanted) return;
-    this.wanted = true;
-    const done = this.rendered;
-    if (done) {
-      // Already rendered (music switched off and on again): play it straight away.
-      void done.then((b) => this.wanted && this.sources.length === 0 && this.playRendered(b, this.ctx.currentTime + 0.05));
-      return;
-    }
-    this.startLive();
-    this.rendered = renderLoop(this.ctx.sampleRate);
-    void this.rendered.then((b) => {
-      if (!this.wanted || this.sources.length > 0) return;
-      // Take over at the next loop boundary that is safely in the future.
-      let at = this.loopStart;
-      while (at < this.ctx.currentTime + MusicPlayer.LOOKAHEAD + 0.2) at += LOOP_SECONDS;
-      this.liveUntil = at;
-      this.playRendered(b, at);
-    });
-  }
-
-  stop(): void {
-    this.wanted = false;
-    window.clearInterval(this.timer);
-    this.timer = 0;
-    // Let the fade-out (on the music bus) finish before stopping.
-    for (const s of this.sources) s.stop(this.ctx.currentTime + 0.7);
-    this.sources = [];
-  }
-
-  private playRendered(b: { first: AudioBuffer; loop: AudioBuffer }, at: number): void {
-    const first = this.ctx.createBufferSource();
-    first.buffer = b.first;
-    first.connect(this.out);
-    first.start(at);
-    const loop = this.ctx.createBufferSource();
-    loop.buffer = b.loop;
-    loop.loop = true;
-    loop.connect(this.out);
-    loop.start(at + b.first.duration);
-    this.sources = [first, loop];
-  }
-
-  private startLive(): void {
-    this.loopStart = this.ctx.currentTime + 0.15;
-    this.next = 0;
-    this.liveUntil = Infinity;
-    this.timer = window.setInterval(() => this.scheduleLive(), 100);
-    this.scheduleLive();
-  }
-
-  private scheduleLive(): void {
-    const horizon = Math.min(this.ctx.currentTime + MusicPlayer.LOOKAHEAD, this.liveUntil);
-    for (;;) {
-      if (this.loopStart >= this.liveUntil) {
-        window.clearInterval(this.timer); // the rendered loop has taken over
-        this.timer = 0;
-        return;
-      }
-      const e = this.events[this.next]!;
-      const t = this.loopStart + e.beat * SECONDS_PER_BEAT;
-      if (t >= horizon) return;
-      // Skip notes that are already late (e.g. after the tab slept) rather than bunching them up.
-      if (t >= this.ctx.currentTime - 0.05) playNote(this.ctx, this.out, t, e);
-      this.next++;
-      if (this.next >= this.events.length) {
-        this.next = 0;
-        this.loopStart += LOOP_SECONDS;
-      }
-    }
-  }
 }

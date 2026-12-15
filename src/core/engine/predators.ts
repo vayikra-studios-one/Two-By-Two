@@ -89,6 +89,7 @@ export function fightTime(state: GameState, ms: number, events: GameEvent[]): Ga
  * Returns the distance to every reachable cell and the first step towards it.
  */
 function chaseMap(state: GameState, from: Predator): Map<string, { dist: number; first: Coord | null }> {
+  // (Also used to walk a hunter home after it gives up, v1.33.)
   const blocked = new Set(
     Object.values(state.predators)
       .filter((o) => o.id !== from.id)
@@ -117,15 +118,31 @@ export function chaseDistance(state: GameState, p: Predator, c: Coord): number |
   return chaseMap(state, p).get(coordKey(c))?.dist ?? null;
 }
 
-/** Next cell for a chasing predator: one step towards the nearest animal (null = stay). */
-function chaseStep(state: GameState, p: Predator): Coord | null {
+/**
+ * How far a hunter will chase (v1.33): it only hunts animals within this many
+ * walking steps, and gives up when none is left that close.
+ */
+export const CHASE_RANGE = 5;
+
+/**
+ * Animals standing on an arrival point or on the ark are safe from hunters
+ * (v1.33): hunters neither wake for them nor chase them.
+ */
+export function safeFromHunters(state: GameState, c: Coord): boolean {
+  const kind = cellAt(state.board, c).kind;
+  return kind === 'spawn' || kind === 'boarding';
+}
+
+/** The nearest animal a hunter could chase: in range, not safe. null if none. */
+function chaseTarget(state: GameState, p: Predator): { dist: number; first: Coord | null } | null {
   const map = chaseMap(state, p);
   let best: { dist: number; first: Coord | null } | null = null;
   for (const piece of Object.values(state.pieces)) {
+    if (safeFromHunters(state, piece.pos)) continue;
     const r = map.get(coordKey(piece.pos));
-    if (r && (!best || r.dist < best.dist)) best = r;
+    if (r && r.dist <= CHASE_RANGE && (!best || r.dist < best.dist)) best = r;
   }
-  return best && best.dist > 0 ? best.first : null;
+  return best;
 }
 
 /** True when `a` and `b` share a row or column with no wall or void between them. */
@@ -143,13 +160,20 @@ export function inSight(state: GameState, a: Coord, b: Coord): boolean {
   return true;
 }
 
-/** Pursuers that can see an animal along a row or column start chasing. */
+/**
+ * Pursuers that can see an animal along a row or column start chasing, as long
+ * as it's within chasing range and not safe on an arrival point or the ark (v1.33).
+ */
 export function runSpotting(state: GameState, events: GameEvent[]): GameState {
   let s = state;
   for (const id of Object.keys(s.predators).sort()) {
     const p = s.predators[id]!;
     if (!p.pursue || p.pursuing) continue;
-    const seen = Object.values(s.pieces).find((piece) => inSight(s, p.pos, piece.pos));
+    const seen = Object.values(s.pieces).find((piece) => {
+      if (safeFromHunters(s, piece.pos) || !inSight(s, p.pos, piece.pos)) return false;
+      const d = chaseDistance(s, p, piece.pos);
+      return d !== null && d <= CHASE_RANGE;
+    });
     if (!seen) continue;
     s = { ...s, predators: { ...s.predators, [id]: { ...p, pursuing: true } } };
     events.push({ type: 'predatorSpotted', predatorId: id, pieceId: seen.id });
@@ -213,7 +237,7 @@ export function nextPatrolStep(p: Predator): Pick<Predator, 'routeIndex' | 'head
 
 /**
  * One step for every moving predator (in id order): patrollers follow their route,
- * chasers step towards the nearest animal. A predator stepping onto an animal
+ * chasers step towards the nearest animal in range (or give up if there's none). A predator stepping onto an animal
  * eats it unless the animal's shield blocks the hit. Predators ignore cell types: they walk through question
  * gates and spawn points without stopping. Ignored once the level is over, and
  * while a question is pending unless the level sets patrolDuringQuestions.
@@ -226,9 +250,20 @@ export function runPredatorTick(state: GameState, events: GameEvent[]): GameStat
     const p = s.predators[id]!;
     let moved: Predator;
     if (p.pursuing) {
-      const to = chaseStep(s, p);
-      if (!to) continue;
-      moved = { ...p, pos: to };
+      const target = chaseTarget(s, p);
+      if (!target) {
+        // Nothing left to hunt nearby: it gives up and heads home to sleep (v1.33).
+        s = { ...s, predators: { ...s.predators, [id]: { ...p, pursuing: false } } };
+        events.push({ type: 'predatorGaveUp', predatorId: id });
+        continue;
+      }
+      if (target.dist === 0 || !target.first) continue;
+      moved = { ...p, pos: target.first };
+    } else if (p.pursue && p.home && !coordEq(p.pos, p.home)) {
+      // A hunter that gave up walks back to its den, one step a tick, and sleeps there.
+      const first = chaseMap(s, p).get(coordKey(p.home))?.first;
+      if (!first || pieceAt(s, first)) continue; // never walks into an animal on the way home
+      moved = { ...p, pos: first };
     } else if (p.route.length >= 2) {
       const step = nextPatrolStep(p);
       moved = { ...p, ...step, pos: p.route[step.routeIndex]! };

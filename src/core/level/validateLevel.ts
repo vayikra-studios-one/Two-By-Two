@@ -120,7 +120,7 @@ export function validateLevel(level: LevelData, questions: readonly Question[] =
       if (cell.kind === 'boarding') err(`predator "${p.id}" uses boarding cell ${key}`);
       if (occupied.has(key) && i === 0) err(`predator "${p.id}" starts on an animal at ${key}`);
       const other = patrolled.get(key);
-      if (other && other !== p.id) err(`predators "${other}" and "${p.id}" share cell ${key}`);
+      if (other && other !== p.id && !p.sharesRoute) err(`predators "${other}" and "${p.id}" share cell ${key}`);
       patrolled.set(key, p.id);
       const prev = route[i - 1];
       if (prev && !directionBetween(prev, c)) err(`predator "${p.id}" route jumps from ${coordKey(prev)} to ${key}`);

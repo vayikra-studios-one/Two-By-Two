@@ -67,22 +67,29 @@ export const MODES: Readonly<Record<PlayDifficulty, ModeRules>> = {
 type RulesLike = PlayDifficulty | ModeRules;
 const rulesOf = (m: RulesLike): ModeRules => (typeof m === 'string' ? MODES[m] : m);
 
-/** The checkpoint (a 1-based level number) a player returns to from `level`. */
-export function checkpointFor(level: number, mode: RulesLike): number {
+/**
+ * The checkpoint (a 1-based level number) a player returns to from `level`.
+ * Preset checkpoints (every 5th or 10th level) never include the final level
+ * (v1.15): pass the game's `levelCount` so the last level isn't one. Custom
+ * chosen levels are kept exactly as chosen.
+ */
+export function checkpointFor(level: number, mode: RulesLike, levelCount = Infinity): number {
   const r = rulesOf(mode);
   if (r.checkpointLevels) return Math.max(1, ...r.checkpointLevels.filter((n) => n <= level));
   const every = r.checkpointEvery;
   if (!every) return 1;
-  return Math.max(1, Math.floor(level / every) * every);
+  let cp = Math.floor(level / every) * every;
+  if (cp >= levelCount) cp -= every;
+  return Math.max(1, cp);
 }
 
-/** All checkpoint level numbers up to `levelCount`, for display. */
+/** All checkpoint level numbers up to `levelCount`, for display (presets stop short of the last level). */
 export function checkpointsUpTo(levelCount: number, mode: RulesLike): number[] {
   const r = rulesOf(mode);
   if (r.checkpointLevels) return [...new Set([1, ...r.checkpointLevels.filter((n) => n <= levelCount)])].sort((a, b) => a - b);
   const out = new Set<number>([1]);
   const every = r.checkpointEvery;
-  if (every) for (let n = every; n <= levelCount; n += every) out.add(n);
+  if (every) for (let n = every; n < levelCount; n += every) out.add(n);
   return [...out];
 }
 
@@ -109,11 +116,11 @@ export function newRun(mode: PlayDifficulty, level: number, custom?: ModeRules):
  * An animal was caught. With lives left the level restarts; with none left the run
  * goes back to the last checkpoint with full lives.
  */
-export function loseLife(run: Run): { run: Run; outcome: 'retry' | 'checkpoint' } {
+export function loseLife(run: Run, levelCount = Infinity): { run: Run; outcome: 'retry' | 'checkpoint' } {
   const lives = run.lives - 1;
   if (lives > 0) return { run: { ...run, lives }, outcome: 'retry' };
   return {
-    run: { ...run, lives: runRules(run).lives, level: checkpointFor(run.level, runRules(run)) },
+    run: { ...run, lives: runRules(run).lives, level: checkpointFor(run.level, runRules(run), levelCount) },
     outcome: 'checkpoint',
   };
 }

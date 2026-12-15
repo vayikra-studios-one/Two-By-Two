@@ -191,15 +191,61 @@ describe('chasing wolves', () => {
 
   it('never step onto the ark', () => {
     const l: LevelData = {
-      ...picture(['l.B..', 'l....']),
-      predators: [{ id: 'wolf', at: { x: 4, y: 0 }, pursue: true }],
+      ...picture(['lB..', 'l...']),
+      predators: [{ id: 'wolf', at: { x: 3, y: 0 }, pursue: true }],
     };
-    let s = start(l); // l1 at (0,0) in the wolf's row; the ark at (2,0) sits between
+    let s = start(l); // l1 at (0,0) in the wolf's row, 5 steps round; the ark at (1,0) sits between
     expect(s.predators.wolf!.pursuing).toBe(true);
     for (let i = 0; i < 6 && s.status === 'playing'; i++) {
       s = tick(s).state;
-      expect(s.predators.wolf!.pos).not.toEqual({ x: 2, y: 0 });
+      expect(s.predators.wolf!.pos).not.toEqual({ x: 1, y: 0 });
     }
+  });
+
+  it('only wake for animals within chasing range (v1.33)', () => {
+    // l1 at (0,0) is in clear sight 6 steps away: too far. One step closer and it wakes.
+    const wide: LevelData = { ...picture(['l......', '......B']), predators: [{ id: 'wolf', at: { x: 6, y: 0 }, pursue: true }] };
+    let s = start(wide);
+    expect(s.predators.wolf!.pursuing).toBe(false);
+    const r = move(s, 'p-l1', 'right');
+    expect(types(r)).toContain('predatorSpotted');
+    s = r.state;
+    expect(s.predators.wolf!.pursuing).toBe(true);
+  });
+
+  it('give up and sleep when no animal is left within range (v1.33)', () => {
+    const l: LevelData = { ...picture(['l......', '......B']), predators: [{ id: 'wolf', at: { x: 4, y: 0 }, pursue: true }] };
+    let s = start(l); // 4 steps away: chasing
+    expect(s.predators.wolf!.pursuing).toBe(true);
+    // Put the wolf and the lamb 7 steps apart by hand.
+    s = { ...s, pieces: { ...s.pieces, 'p-l1': { ...s.pieces['p-l1']!, pos: { x: 0, y: 1 } } }, predators: { ...s.predators, wolf: { ...s.predators.wolf!, pos: { x: 6, y: 0 } } } };
+    const r = tick(s); // (6,0) to (0,1) is 7 steps
+    expect(types(r)).toContain('predatorGaveUp');
+    expect(r.state.predators.wolf!.pursuing).toBe(false);
+    expect(r.state.predators.wolf!.pos).toEqual({ x: 6, y: 0 });
+    // Then it walks home to its den at (4,0), one step a tick, and stays there.
+    let t = tick(r.state).state;
+    expect(t.predators.wolf!.pos).toEqual({ x: 5, y: 0 });
+    t = tick(tick(t).state).state;
+    expect(t.predators.wolf!.pos).toEqual({ x: 4, y: 0 });
+    expect(t.predators.wolf!.pursuing).toBe(false);
+  });
+
+  it('ignore animals on an arrival point or the ark (v1.33)', () => {
+    const l: LevelData = {
+      ...picture(['S...', '...B']),
+      spawns: [{ id: 's', at: { x: 0, y: 0 }, queue: ['l1'] }],
+      animals: [{ id: 'l1', species: 'lamb' }, { id: 'l2', species: 'lamb' }],
+      initialPieces: [{ animal: 'l2', at: { x: 3, y: 1 } }],
+      predators: [{ id: 'wolf', at: { x: 3, y: 0 }, pursue: true }],
+    };
+    let s = start(l); // l1 on the arrival point in the wolf's row, l2 on the ark under it
+    expect(s.predators.wolf!.pursuing).toBe(false);
+    s = move(s, 'p-l1', 'right').state; // off the arrival point: spotted
+    expect(s.predators.wolf!.pursuing).toBe(true);
+    s = move(s, 'p-l1', 'left').state; // back on it: the wolf gives up at its next step
+    const r = tick(s);
+    expect(types(r)).toContain('predatorGaveUp');
   });
 
   it('the hurry warning counts a chasing wolf by walking distance', () => {

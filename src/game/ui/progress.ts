@@ -36,10 +36,6 @@ export const questionProgress = {
     revealed.add(id);
     save();
   },
-  revealAll(ids: readonly string[]): void {
-    revealed = new Set(ids);
-    save();
-  },
   reset(): void {
     revealed = new Set();
     save();
@@ -48,3 +44,9 @@ export const questionProgress = {
     listeners.push(fn);
   },
 };
+
+/** The testing build's "Reveal all" (v1.54: a separate function, so the live build drops it). */
+export function revealAllQuestions(ids: readonly string[]): void {
+  revealed = new Set(ids);
+  save();
+}

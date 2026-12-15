@@ -1,7 +1,8 @@
 {
   "id": "heart",
   "name": "A Heart for Every Kind",
-  "intro": "The upper gate lets you in freely but asks before you leave. The lower gate asks before you enter.",
+  "theme": "meadow",
+  "tutorial": "basics",
   "map": [
     " ###   ### ",
     "#S..# #..S#",
@@ -20,7 +21,7 @@
         "x": 5,
         "y": 4
       },
-      "check": "exit"
+      "check": "enter"
     },
     {
       "id": "lower",

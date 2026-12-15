@@ -1,7 +1,7 @@
 {
   "id": "letter-a",
   "name": "A is for Ark",
-  "intro": "A wolf guards the middle of the crossbar. Any animal that walks into it is caught, so steer around it.",
+  "theme": "meadow",
   "map": [
     "   #S#   ",
     "  ##.##  ",

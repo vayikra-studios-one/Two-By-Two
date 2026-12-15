@@ -1,21 +1,19 @@
 {
   "id": "the-hunter",
   "name": "The Hunter",
-  "intro": "The hunter sleeps in the middle chamber; it wakes if a bear comes into its line of sight, and it sees the shield. Three lines of question gates stand between the bears and the ark, whichever way they go. The side roads are hidden but thorny.",
+  "theme": "forest",
   "map": [
     "###########",
-    "#.........#",
+    "#....#....#",
     "##G#####G##",
     "#.........#",
     "#.###.###.#",
     "#T#.....#T#",
-    "#.#.....#.#",
     "#.###.###.#",
     "#.........#",
     "##G#####G##",
     "#....G....#",
-    "#####B#####",
-    "###########"
+    "#####B#####"
   ],
   "gates": [
     {
@@ -38,7 +36,7 @@
       "id": "south-west",
       "at": {
         "x": 2,
-        "y": 9
+        "y": 8
       },
       "check": "enter"
     },
@@ -46,7 +44,7 @@
       "id": "south-east",
       "at": {
         "x": 8,
-        "y": 9
+        "y": 8
       },
       "check": "enter"
     },
@@ -54,7 +52,7 @@
       "id": "ark-door",
       "at": {
         "x": 5,
-        "y": 10
+        "y": 9
       },
       "check": "enter"
     }
@@ -64,7 +62,7 @@
       "id": "hunter",
       "at": {
         "x": 5,
-        "y": 6
+        "y": 5
       },
       "pursue": true
     }
@@ -74,7 +72,7 @@
       "id": "s1",
       "at": {
         "x": 5,
-        "y": 8
+        "y": 7
       }
     }
   ],
@@ -86,6 +84,22 @@
     {
       "id": "bear2",
       "species": "bear"
+    },
+    {
+      "id": "deer1",
+      "species": "deer"
+    },
+    {
+      "id": "deer2",
+      "species": "deer"
+    },
+    {
+      "id": "cat1",
+      "species": "cat"
+    },
+    {
+      "id": "cat2",
+      "species": "cat"
     }
   ],
   "initialPieces": [
@@ -101,6 +115,34 @@
       "at": {
         "x": 9,
         "y": 1
+      }
+    },
+    {
+      "animal": "deer1",
+      "at": {
+        "x": 3,
+        "y": 1
+      }
+    },
+    {
+      "animal": "deer2",
+      "at": {
+        "x": 7,
+        "y": 1
+      }
+    },
+    {
+      "animal": "cat1",
+      "at": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "animal": "cat2",
+      "at": {
+        "x": 7,
+        "y": 3
       }
     }
   ]

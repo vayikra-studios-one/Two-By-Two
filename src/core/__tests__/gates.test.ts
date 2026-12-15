@@ -31,7 +31,7 @@ describe('question gates', () => {
     const r = answerWrongly(asked);
     expect(r.state.pending).toBeNull();
     expect(r.state.pieces['p-l1']!.pos).toEqual({ x: 0, y: 0 });
-    expect(r.events).toEqual([{ type: 'questionAnswered', questionId: asked.pending!.questionId, correct: false }]);
+    expect(r.events).toEqual([{ type: 'questionAnswered', questionId: asked.pending!.questionId, correct: false, gateId: asked.pending!.gateId }]);
     const retry = move(r.state, 'p-l1', 'right').state;
     expect(retry.pending!.questionId).not.toBe(asked.pending!.questionId);
   });

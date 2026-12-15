@@ -18,15 +18,17 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
     ['monkey1', 'RRRRDD'],
     ['monkey1', 'LLD'],
   ],
+  // v1.35: a wall down the middle of the top room, so each animal comes through its own door
+  // and the pairs meet below.
   'the-gate': [
-    ['elephant1', 'D'],
-    ['elephant2', 'D'],
-    ['elephant1', 'RR'],
-    ['elephant2', 'LL'],
+    ['elephant1', 'DDD'],
     ['elephant2', 'DDD'],
-    ['cow1', 'DRR'],
-    ['cow2', 'DLL'],
+    ['elephant2', 'LLLL'],
+    ['elephant2', 'RRD'],
+    ['cow1', 'DDD'],
     ['cow2', 'DDD'],
+    ['cow2', 'LLLL'],
+    ['cow2', 'RRD'],
   ],
   heart: [
     ['tiger1', 'DDRRRRDDLLL'],
@@ -55,40 +57,46 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
     ['penguin2', 'DDRDD'],
     ['penguin2', 'DRDDRD'],
   ],
-  // T = one wolf patrol step. The pair waits at the top of the crossing until the wolf passes.
+  // Sheep slip out of their pockets onto the wolf's row and hide in the shaft (F5) to pair up,
+  // then cross the row again; the horses follow as before.
   'wolf-crossing': [
-    ['horse1', 'RRRR'],
-    ['horse2', 'LLLL'],
-    ['horse2', 'DDD'],
-    ['horse2', 'TTT'],
-    ['horse2', 'DTDDD'],
+    ['sheep2', 'DTLLUT'],
+    ['sheep1', 'DTRRU'],
+    ['sheep1', 'DTDDD'],
+    ['horse1', 'RRRTR'],
+    ['horse2', 'LLTLLDTDDDTDDD'],
   ],
   // Kangaroo 1 crosses the first band of gates and meets kangaroo 2; the pair then
   // threads between the wolves, through one gate in each remaining band.
   gatefield: [
+    ['frog1', 'UUUURRR'],
+    ['frog1', 'DDLDDDRRR'],
+    ['rabbit1', 'DDRRDRRRRRDR'],
+    ['rabbit1', 'DD'],
     ['kangaroo1', 'RRRRRRR'],
-    ['kangaroo1', 'LDDDDRDDRDD'],
+    ['kangaroo1', 'RDDDDDDDD'],
   ],
   // Meet, then go straight down through the gate. With no ticks the wolf never moves.
   'narrow-way': [
     ['deer1', 'DD'],
     ['deer1', 'DDDDD'],
   ],
-  // Shield road: pick up the shield, walk through the guard wolf within 3 moves.
+  // Dogs pair up in the hall and take the gate road past the hunter; goats take the
+  // west road, picking up the shield to slip past the guard.
   'two-roads': [
-    ['goat1', 'RRRR'],
-    ['goat2', 'LLLL'],
-    ['goat2', 'DDLLLLDD'],
-    ['goat2', 'DDD'],
-    ['goat2', 'DDDRRRRD'],
+    ['dog1', 'RTRRR'],
+    ['dog1', 'DRTRDDTLDDTRDDTDLLTLLD'],
+    ['goat1', 'RRTRRRTRRR'],
+    ['goat1', 'LLTLLDTDLLTLLDTDDDTDDDTDRRTRRD'],
   ],
+  // Each pair forms at the arrival point, struggles through a thorn in the wolves' row
+  // while both wolves are away (v1.51: a second wolf mirrors the first), takes a side
+  // gate, then the middle gate to the ark.
   'bramble-patch': [
-    ['rabbit1', 'D'],
-    ['rabbit2', 'D'],
-    ['rabbit2', 'DTDLTTLDDTDDRR'],
-    ['pig1', 'DT'],
-    ['pig2', 'D'],
-    ['pig2', 'DDTRRTTTTTTTDDTDDLL'],
+    ['rabbit1', 'DU'],
+    ['rabbit1', 'TDDDTLLDTUUUTUDDTRRD'],
+    ['pig1', 'DU'],
+    ['pig1', 'TTDDDTLLDTUUUTUDDTRRD'],
   ],
   'wolf-fence': [
     ['cat1', 'D'],
@@ -100,11 +108,15 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
     ['dog2', 'DDDDDLLL'],
     ['dog1', 'RDD'],
   ],
-  // v1.3 layout: both bears meet on the top row, then take the hidden west road
-  // (through its thorn) past three lines of gates; the hunter never sees them.
+  // v1.33: a wall splits the top row, so each pair meets in the hall below (waking the
+  // hunter as it crosses the middle), then takes the east road's thorn and gate to the ark.
   'the-hunter': [
-    ['bear2', 'LLLTLLLTLL'],
-    ['bear2', 'RDDTLDDTDDDTDDTDDRTDDTRRRTD'],
+    ['cat1', 'RTRRR'],
+    ['cat1', 'RRTDDUTUUUTDDLTDDLTLLD'],
+    ['deer1', 'LDDTRRRTRRRTUUL'],
+    ['deer1', 'TRTDDRTDDUTUUUTDDLTDDLTLLD'],
+    ['bear1', 'RDDTRRRTRRRTUUR'],
+    ['bear1', 'LTDDRTDDUTUUUTDDLTDDLTLLD'],
   ],
   // The wolf keeps walking during questions; quick answers win.
   countdown: [
@@ -114,23 +126,17 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
   // Both pairs take the east gate, which never lines up with the hunter at D4, so it
   // never wakes. Ticks every 3 moves, about a real player's pace.
   'thorn-maze': [
-    ['hippopotamus1', 'D'],
-    ['hippopotamus2', 'D'],
-    ['hippopotamus2', 'RRRTRDDTDDLTLDDTLLUTU'],
-    ['crocodile1', 'D'],
-    ['crocodile2', 'D'],
-    ['crocodile2', 'RRRTRDDTDDLTLDDTLLUTU'],
+    ['hippopotamus1', 'DU'],
+    ['hippopotamus1', 'DDTUUUTUDRTRDDTDDLTLUU'],
+    ['crocodile1', 'DU'],
+    ['crocodile1', 'DRTRRRTDDDTDLLTDDLTLUU'],
   ],
-  // Sheep take the west road (gate, thorns); bears the east road (gate, shield, hunter).
+  // Sheep take the east road (gate, shield, hunter); bears the west road (gates and thorns).
   'ark-ahoy': [
-    ['sheep1', 'D'],
-    ['sheep2', 'D'],
-    ['sheep1', 'RRRT'],
-    ['sheep2', 'LLLT'],
-    ['sheep2', 'LDTTTTTTDDDTLLLDTDDDDTRRRTRRRTRRRRRTR'],
-    ['bear1', 'DTRRRR'],
-    ['bear2', 'DLLT'],
-    ['bear2', 'DTTTTTTDDDTRRRTDDDTDDTLLLTL'],
+    ['sheep1', 'DRTRRRTRRU'],
+    ['sheep1', 'DTLLDTDDDTRRRTDDDTDDLTLLL'],
+    ['bear1', 'DRTRRRTRRU'],
+    ['bear1', 'DLLTDLLTDDDTLLLTDDUTUUUTDDDTRUUTUURTRUUTUUR'],
   ],
   // The raven is a decoy: it steps aside into the alcove and never boards.
   'the-raven': [
@@ -152,14 +158,15 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
     ['lion2', 'LLDTDRRTRRDDLLDTTDRRDD'],
     ['monkey2', 'RRDTDLLTLLDDRRDDLLDD'],
   ],
-  // Both pairs take the hidden west road (through the thorn); neither wolf wakes.
+  // Each pair forms at the arrival point and runs the middle road: it wakes the middle
+  // wolf, but at a steady pace the pair reaches the ark first, and the wolf gives up (v1.33).
   'sleeping-wolves': [
-    ['zebra1', 'DLL'],
-    ['giraffe1', 'DRR'],
-    ['zebra2', 'DLL'],
-    ['giraffe2', 'DRR'],
-    ['zebra2', 'LLDTDDDTDDDTDDDTDDTRRRR'],
-    ['giraffe2', 'LLLTLLLTDDDTDDDTDDDTDDDTRRTRR'],
+    ['zebra1', 'DD'],
+    ['giraffe1', 'DTL'],
+    ['zebra1', 'UU'],
+    ['zebra1', 'DDDTDDDTDDD'],
+    ['giraffe1', 'TRT'],
+    ['giraffe2', 'DDDTDDDTDDD'],
   ],
   // Elephants take the west thorn lane; horses the middle road, stepping aside in
   // the middle room while the wolf walks past.
@@ -190,10 +197,5 @@ export const SOLUTIONS: Record<string, readonly (readonly [string, string])[]> =
 
 /** Alternative roads that must also win (same pacing rules). */
 export const ALT_SOLUTIONS: Record<string, readonly (readonly [string, string])[]> = {
-  // Gate road with the hunter in pursuit after the second gate.
-  'two-roads': [
-    ['goat1', 'RRRR'],
-    ['goat2', 'LLLL'],
-    ['goat2', 'DDRRRRDDDLDDTRDDTDTLLLTLD'],
-  ],
+  // (v1.33: Two Roads' main solution now uses both roads, dogs east and goats west.)
 };

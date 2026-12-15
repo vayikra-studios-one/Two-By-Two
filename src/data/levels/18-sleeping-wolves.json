@@ -1,7 +1,7 @@
 {
   "id": "sleeping-wolves",
   "name": "Sleeping Wolves",
-  "intro": "Two wolves are asleep. Walk into a wolf's line of sight and it wakes and hunts. The quick way through the middle is watched; look for a hidden way round.",
+  "theme": "forest",
   "map": [
     "#####S#####",
     "#G.......G#",
@@ -10,7 +10,7 @@
     "#.#.#.#.#.#",
     "#T#.....#.#",
     "#.#.#.#.#.#",
-    "#.#.....#.#",
+    "#.#.......#",
     "#.###G###.#",
     "#G...B...G#",
     "###########"

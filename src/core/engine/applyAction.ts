@@ -136,6 +136,7 @@ function askQuestion(
     state.recentQuestionIds,
     state.rngState,
     ctx.anyDifficulty,
+    ctx.isNew,
   );
   if (!picked) return null;
   events.push({ type: 'questionAsked', questionId: picked.question.id, gateId: gate.id, phase: current.phase });
@@ -158,7 +159,7 @@ function handleAnswer(state: GameState, choiceIndex: number, ctx: EngineContext)
   if (!pending) return { state, events: [] };
   const question = ctx.questions.find((q) => q.id === pending.questionId);
   const correct = !!question && question.correctIndex === choiceIndex;
-  const events: GameEvent[] = [{ type: 'questionAnswered', questionId: pending.questionId, correct }];
+  const events: GameEvent[] = [{ type: 'questionAnswered', questionId: pending.questionId, correct, gateId: pending.gateId }];
   const cleared: GameState = { ...state, pending: null };
 
   // Wrong answer: the move is cancelled and nothing else changes. The player can retry.

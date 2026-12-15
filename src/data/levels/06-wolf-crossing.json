@@ -1,13 +1,13 @@
 {
   "id": "wolf-crossing",
   "name": "Wolf Crossing",
-  "intro": "A wolf patrols the crossroads. Pair the horses at the top, wait just above the crossing, then dash across once the wolf has passed.",
+  "theme": "forest",
   "map": [
     "###########",
     "#..G...G..#",
     "#####G#####",
-    "    #.#    ",
     "  ###.###  ",
+    "  #.#.#.#  ",
     "  #.....#  ",
     "  ###.###  ",
     "    #G#    ",
@@ -87,6 +87,14 @@
     {
       "id": "horse2",
       "species": "horse"
+    },
+    {
+      "id": "sheep1",
+      "species": "sheep"
+    },
+    {
+      "id": "sheep2",
+      "species": "sheep"
     }
   ],
   "initialPieces": [
@@ -102,6 +110,20 @@
       "at": {
         "x": 9,
         "y": 1
+      }
+    },
+    {
+      "animal": "sheep1",
+      "at": {
+        "x": 3,
+        "y": 4
+      }
+    },
+    {
+      "animal": "sheep2",
+      "at": {
+        "x": 7,
+        "y": 4
       }
     }
   ]

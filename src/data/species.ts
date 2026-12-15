@@ -20,6 +20,8 @@ function pluralOf(name: string): string {
 
 export const ICON_FRAME_SIZE: number = icons.frameSize;
 export const PREDATOR_FRAME: number = icons.predator;
+/** The same wolf with its eyes shut, for sleeping hunters (v1.20). */
+export const PREDATOR_ASLEEP_FRAME: number = (icons as { predatorAsleep?: number }).predatorAsleep ?? icons.predator;
 export const PREDATOR_NAME: string = speciesJson.predator.name;
 
 export function speciesDisplay(id: string): SpeciesDisplay {

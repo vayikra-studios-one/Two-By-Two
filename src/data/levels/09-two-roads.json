@@ -1,7 +1,7 @@
 {
   "id": "two-roads",
   "name": "Two Roads",
-  "intro": "Two roads to the ark. Left: grab the shield (it lasts 8 seconds) and walk straight through the wolf. Right: answer three gates, and don't let the sleeping wolf see you.",
+  "theme": "forest",
   "map": [
     "###########",
     "#.........#",
@@ -85,6 +85,14 @@
     {
       "id": "goat2",
       "species": "goat"
+    },
+    {
+      "id": "dog1",
+      "species": "dog"
+    },
+    {
+      "id": "dog2",
+      "species": "dog"
     }
   ],
   "initialPieces": [
@@ -100,6 +108,20 @@
       "at": {
         "x": 9,
         "y": 1
+      }
+    },
+    {
+      "animal": "dog1",
+      "at": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    {
+      "animal": "dog2",
+      "at": {
+        "x": 7,
+        "y": 3
       }
     }
   ]

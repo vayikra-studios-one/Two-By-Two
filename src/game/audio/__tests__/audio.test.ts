@@ -3,11 +3,17 @@ import { MODES } from '../../../core';
 import species from '../../../data/species.json';
 import { ANIMAL_CALLS } from '../animals';
 import { BARS, BEATS_PER_BAR, LOOP_BEATS, loopEvents } from '../music';
+import * as ui from '../uiSounds';
 import { DIFFICULTY_DING_HZ } from '../uiSounds';
 
 describe('audio data', () => {
   it('every species has a call', () => {
     for (const id of Object.keys(species.species)) expect(ANIMAL_CALLS[id], id).toBeTypeOf('function');
+  });
+
+  it('has a footstep for moves and a call for a wolf waking (v1.13)', () => {
+    expect(ui.stepSound).toBeTypeOf('function');
+    expect(ui.wolfWakeSound).toBeTypeOf('function');
   });
 
   it('every difficulty has a ding, lower for harder modes', () => {

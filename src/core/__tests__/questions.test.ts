@@ -57,3 +57,27 @@ describe('question selection', () => {
     expect(recent.at(-1)).toBe(`q${RECENT_HISTORY_LIMIT + 4}`);
   });
 });
+
+describe('undiscovered questions (v1.33)', () => {
+  it('come up about twice as often as ones already seen', () => {
+    const bank = Array.from({ length: 10 }, (_, i) => ({ id: `q${i}`, difficulty: 'easy' as const, prompt: `p${i}`, choices: ['a', 'b'], correctIndex: 0 }));
+    const isNew = (id: string) => Number(id.slice(1)) < 5; // q0–q4 new
+    let rng = 7;
+    let fresh = 0;
+    const N = 20000;
+    for (let i = 0; i < N; i++) {
+      const r = selectQuestion(bank, 'easy', [], rng, false, isNew)!;
+      rng = r.rngState;
+      if (isNew(r.question.id)) fresh++;
+    }
+    expect(fresh / N).toBeGreaterThan(0.64); // 10 / 15 = 0.667
+    expect(fresh / N).toBeLessThan(0.69);
+  });
+
+  it('still avoid recent questions first', () => {
+    const bank = ['a', 'b'].map((id) => ({ id, difficulty: 'easy' as const, prompt: id, choices: ['x', 'y'], correctIndex: 0 }));
+    const r = selectQuestion(bank, 'easy', ['a'], 3, false, (id) => id === 'a')!;
+    expect(r.question.id).toBe('b');
+  });
+});
+

@@ -25,24 +25,24 @@ describe('shipped content', () => {
       'bramble-patch',
       'wolf-fence',
       'the-hunter',
-      'countdown',
-      'thorn-maze',
       'ark-ahoy',
+      'forty-days',
+      'thorn-maze',
       'the-raven',
       'lions-den',
       'sleeping-wolves',
-      'forty-days',
+      'countdown',
       'door-in-the-side',
     ]));
 
-  it('The Gatefield: a square of IN gates and stationary wolves; one pair starting far apart', () => {
+  it('The Gatefield: a square of IN gates and stationary wolves; one pair starting far apart, two more pairs (v1.33)', () => {
     const level = LEVELS.find((l) => l.id === 'gatefield')!;
     expect(level.map.length).toBe(level.map[0]!.length); // square
     expect(level.gates!.length).toBeGreaterThanOrEqual(10);
     expect(level.gates!.every((g) => g.check === 'enter')).toBe(true);
     expect(level.predators!.length).toBeGreaterThanOrEqual(6);
     expect(level.predators!.every((p) => !p.route)).toBe(true);
-    expect(level.animals).toHaveLength(2);
+    expect(level.animals).toHaveLength(6);
 
     // Walking distance to the ark (gates passable, wolves not).
     const wolves = new Set(level.predators!.map((p) => `${p.at.x},${p.at.y}`));
@@ -60,7 +60,7 @@ describe('shipped content', () => {
         queue.push(n);
       }
     }
-    const [a, b] = level.initialPieces!.map((p) => dist.get(`${p.at.x},${p.at.y}`)!);
+    const [a, b] = level.initialPieces!.filter((p) => p.animal.startsWith('kangaroo')).map((p) => dist.get(`${p.at.x},${p.at.y}`)!);
     const farthest = Math.max(...dist.values());
     expect(a).toBe(farthest); // one starts as far from the ark as it is possible to be
     expect(b! * 2).toBeGreaterThanOrEqual(farthest); // the other is no closer than halfway
@@ -144,8 +144,17 @@ describe('shipped levels are solvable', () => {
   });
 });
 
+/** Two Roads with just the goats (v1.33 added dogs to the hall). */
+function goatsOnly(level: LevelData): LevelData {
+  return {
+    ...level,
+    animals: level.animals.filter((a) => a.id.startsWith('goat')),
+    initialPieces: level.initialPieces?.filter((p) => p.animal.startsWith('goat')),
+  };
+}
+
 describe('alternative roads', () => {
-  it.each(Object.keys(ALT_SOLUTIONS))('%s: the other road also wins', (id) => {
+  it.skipIf(Object.keys(ALT_SOLUTIONS).length === 0).each(Object.keys(ALT_SOLUTIONS))('%s: the other road also wins', (id) => {
     const level = LEVELS.find((l) => l.id === id)!;
     const start = createGame(level, { difficulty: 'easy', seed: 7 }).state;
     expect(playScript(start, ALT_SOLUTIONS[id]!, realCtx).state.status).toBe('won');
@@ -153,7 +162,7 @@ describe('alternative roads', () => {
 
   it('Two Roads: without the shield the guard wolf blocks the left road', () => {
     const level = LEVELS.find((l) => l.id === 'two-roads')!;
-    const noShield = { ...level, shields: [] };
+    const noShield = { ...goatsOnly(level), shields: [] };
     let s = createGame(noShield, { difficulty: 'easy', seed: 7 }).state;
     s = playScript(s, [['goat1', 'RRRR'], ['goat2', 'LLLL'], ['goat2', 'DDLLLLDDDD']], realCtx).state;
     const r = applyAction(s, { type: 'move', pieceId: 'p-goat2', dir: 'down' }, realCtx);
@@ -161,7 +170,7 @@ describe('alternative roads', () => {
   });
 
   it('Two Roads: the shield runs out after 8 seconds', () => {
-    const level = LEVELS.find((l) => l.id === 'two-roads')!;
+    const level = goatsOnly(LEVELS.find((l) => l.id === 'two-roads')!);
     let s = createGame(level, { difficulty: 'easy', seed: 7 }).state;
     s = playScript(s, [['goat1', 'RRRR'], ['goat2', 'LLLL'], ['goat2', 'DDLLLLDD']], realCtx).state;
     s = applyAction(s, { type: 'elapse', ms: 8000 }, realCtx).state;
@@ -188,13 +197,13 @@ describe('alternative roads', () => {
 describe('level layouts', () => {
   it('Bramble Patch: the two gaps in the thorn hedge (C6, G6) are question gates', () => {
     const level = LEVELS.find((l) => l.id === 'bramble-patch')!;
-    expect(level.map[5]).toBe('#TGTTTGT#');
+    expect(level.map[5]).toBe('#TG###GT#'); // v1.35: walls where the middle thorns were
     expect(level.gates!.map((g) => [g.at.x, g.at.y])).toEqual([[2, 5], [6, 5], [4, 6]]); // + E7 above the ark (v1.1)
   });
 
   it('Thorn Maze: the hunter at D4 wakes when an animal comes in through the top thorns', () => {
     const level = LEVELS.find((l) => l.id === 'thorn-maze')!;
-    const hunter = level.predators!.find((p) => p.pursue)!;
+    const hunter = level.predators!.find((p) => p.id === 'hunter')!;
     expect(hunter.at).toEqual({ x: 3, y: 3 });
     let s = createGame(level, { difficulty: 'easy', seed: 7 }).state;
     s = playScript(s, [['hippopotamus1', 'D'], ['hippopotamus2', 'D'], ['hippopotamus2', 'DDDDD']], realCtx).state;
@@ -209,7 +218,9 @@ describe('gates added in v1.0', () => {
   const gateCells = (id: string) => LEVELS.find((l) => l.id === id)!.gates!.map((g) => `${g.at.x},${g.at.y}`);
   it('A is for Ark: gates at C7 and G7 (and D4, F4 from v1.1)', () => expect(gateCells('letter-a')).toEqual(['2,6', '6,6', '3,3', '5,3']));
   it('All Aboard the Ark: a gate before each of the last two thorns and in the bottom-right corner', () => {
-    expect(gateCells('ark-ahoy')).toEqual(['4,4', '6,4', '1,10', '3,10', '9,10']);
+    // v1.33 adds a gate, a thorn and a gate further up the west road (B7, B8, B9).
+    expect(gateCells('ark-ahoy')).toEqual(['4,4', '6,4', '1,10', '3,10', '9,10', '1,6', '1,8']);
+    expect(LEVELS.find((l) => l.id === 'ark-ahoy')!.map[7]![1]).toBe('T');
     const row = LEVELS.find((l) => l.id === 'ark-ahoy')!.map[10]!;
     expect(row).toBe('#GTGTB...G#'); // gate, thorn, gate, thorn, ark … corner gate
   });
@@ -245,7 +256,28 @@ describe('level changes in v1.3', () => {
   const lv = (id: string) => LEVELS.find((l) => l.id === id)!;
   const gateCells = (id: string) => lv(id).gates!.map((g) => `${g.at.x},${g.at.y}`).sort();
 
-  it('Bramble Patch: walls at B7, D7, F7 and H7', () => expect(lv('bramble-patch').map[6]).toBe('##.#G#.##'));
+  it('Bramble Patch (v1.33): thorns along the wolf row, and every way to the ark goes through the middle gate', () => {
+    const l = lv('bramble-patch');
+    expect(l.map[4]).toBe('#TTTTTTT#');
+    expect(l.map[5]).toBe('#TG###GT#'); // v1.35: walls above the middle gate
+    // v1.51: a second wolf walks the same row as a mirror image of the first.
+    const [w, m] = l.predators!;
+    expect(m!.route).toEqual([...w!.route!].reverse());
+    // Flood from the arrival point with the middle gate (E7) shut: the ark can't be reached.
+    const seen = new Set<string>(['4,0']);
+    const queue = [{ x: 4, y: 0 }];
+    while (queue.length) {
+      const c = queue.shift()!;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const n = { x: c.x + dx, y: c.y + dy };
+        const ch = l.map[n.y]?.[n.x];
+        if (!ch || ch === '#' || (n.x === 4 && n.y === 6) || seen.has(`${n.x},${n.y}`)) continue;
+        seen.add(`${n.x},${n.y}`);
+        queue.push(n);
+      }
+    }
+    expect(seen.has('4,7')).toBe(false);
+  });
 
   it('The Wolf Fence: ark moved down a row behind a gate; spawn gates at B2/H2; middle-row gates gone', () => {
     const l = lv('wolf-fence');
@@ -256,7 +288,8 @@ describe('level changes in v1.3', () => {
 
   it('The Hunter: every route from either bear crosses at least 3 question gates', () => {
     const l = lv('the-hunter');
-    for (const ip of l.initialPieces!) expect(minGatesToArk(l, ip.at), ip.animal).toBeGreaterThanOrEqual(3);
+    for (const ip of l.initialPieces!.filter((p) => p.animal.startsWith('bear'))) expect(minGatesToArk(l, ip.at), ip.animal).toBeGreaterThanOrEqual(3);
+    expect(l.map[1]![5]).toBe('#'); // v1.33: the bears can't meet in the top row
     expect(l.predators!.some((p) => p.pursue)).toBe(true);
   });
 
@@ -329,7 +362,10 @@ describe('levels 16–20', () => {
   it('Sleeping Wolves: the quick middle road wakes a wolf; the west road does not', () => {
     let s = playScript(start('sleeping-wolves'), [['zebra1', 'DDDDD']], realCtx).state; // (5,5): in the middle wolf's row
     expect(s.predators['middle']!.pursuing).toBe(true);
-    s = playScript(start('sleeping-wolves'), SOLUTIONS['sleeping-wolves']!, realCtx).state;
+    // The zebras by the west road (thorn and corner gates) never wake anyone.
+    const west: [string, string][] = [['zebra1', 'DLL'], ['giraffe1', 'DRR'], ['zebra2', 'DLL'], ['zebra2', 'LLDTDDDTDDDTDDDTDDTRRRR']];
+    s = playScript(start('sleeping-wolves'), west, realCtx).state;
+    expect(s.animalStatus['zebra1']).toBe('boarded');
     expect(Object.values(s.predators).some((p) => p.pursuing)).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 {
   "id": "the-raven",
   "name": "The Raven",
-  "intro": "Noah sent out a raven, which went to and fro (Genesis 8:7). It doesn't need to board, but it's in the way: move it aside.",
+  "theme": "flood",
   "map": [
     "####S####",
     "#.......#",

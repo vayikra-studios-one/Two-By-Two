@@ -103,6 +103,7 @@ export function createGame(level: LevelData, opts: NewGameOptions): { state: Gam
       heading: 1,
       pursue: p.pursue ?? false,
       pursuing: false,
+      home: p.at,
     };
   }
 

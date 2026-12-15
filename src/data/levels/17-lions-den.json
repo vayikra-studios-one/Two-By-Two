@@ -1,7 +1,7 @@
 {
   "id": "lions-den",
   "name": "The Lions' Den",
-  "intro": "Two wolves walk two rows in opposite directions. The way down zig-zags: walk along each wolf's row to the next gap, and the gaps between the rows are question gates. Lions can wrestle a wolf that catches them.",
+  "theme": "savanna",
   "map": [
     "#####S#####",
     "#.........#",

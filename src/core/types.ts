@@ -102,8 +102,13 @@ export interface Predator {
   readonly heading: 1 | -1;
   /** Starts chasing once an animal is lined up with it (same row or column, clear sight). */
   readonly pursue: boolean;
-  /** True once a pursuer has spotted an animal; it then chases for the rest of the level. */
+  /**
+   * True once a pursuer has spotted an animal. Since v1.33 it gives up (false again)
+   * when no animal off the arrival points and the ark is within CHASE_RANGE steps.
+   */
   readonly pursuing: boolean;
+  /** Where it started: a hunter that gives up walks back here to sleep (v1.33). */
+  readonly home?: Coord;
 }
 
 // ---------- gates ----------
@@ -144,6 +149,10 @@ export interface LevelData {
   readonly name: string;
   /** Optional one-line hint shown when the level starts. */
   readonly intro?: string;
+  /** Backdrop behind the board (v1.14): meadow, mountain, forest, bramble, savanna, storm or flood. */
+  readonly theme?: string;
+  /** A coach that shows hand-gesture hints instead of an intro popup (v1.14). */
+  readonly tutorial?: 'basics';
   /** ASCII rows. See LEGEND in level/parseLevel.ts. */
   readonly map: readonly string[];
   readonly gates?: readonly (GateDef & { readonly at: Coord })[];
@@ -157,6 +166,11 @@ export interface LevelData {
     readonly route?: readonly Coord[];
     /** Chase animals once one lines up with this predator. */
     readonly pursue?: boolean;
+    /**
+     * Walks the same cells as another predator on purpose (v1.51), e.g. a mirror
+     * image of it on the same row: the validator allows the shared route.
+     */
+    readonly sharesRoute?: boolean;
   }[];
   /** Shield pickups lying on the board. */
   readonly shields?: readonly { readonly id: string; readonly at: Coord }[];
@@ -222,7 +236,7 @@ export type GameEvent =
   | { readonly type: 'boarded'; readonly pieceId: PieceId; readonly animals: readonly AnimalId[]; readonly at: Coord }
   | { readonly type: 'spawned'; readonly pieceId: PieceId; readonly animal: AnimalId; readonly at: Coord }
   | { readonly type: 'questionAsked'; readonly questionId: string; readonly gateId: GateId; readonly phase: GatePhase }
-  | { readonly type: 'questionAnswered'; readonly questionId: string; readonly correct: boolean }
+  | { readonly type: 'questionAnswered'; readonly questionId: string; readonly correct: boolean; readonly gateId: GateId }
   | { readonly type: 'questionCancelled' }
   | { readonly type: 'predatorMoved'; readonly predatorId: PredatorId; readonly from: Coord; readonly to: Coord }
   | { readonly type: 'eaten'; readonly pieceId: PieceId; readonly animals: readonly AnimalId[]; readonly predatorId: PredatorId; readonly at: Coord }
@@ -233,6 +247,8 @@ export type GameEvent =
   | { readonly type: 'struggled'; readonly pieceId: PieceId; readonly remaining: number }
   | { readonly type: 'freed'; readonly pieceId: PieceId }
   | { readonly type: 'predatorSpotted'; readonly predatorId: PredatorId; readonly pieceId: PieceId }
+  /** A hunter with nothing in range stops chasing and goes back to sleep (v1.33). */
+  | { readonly type: 'predatorGaveUp'; readonly predatorId: PredatorId }
   | { readonly type: 'fightStarted'; readonly pieceId: PieceId; readonly predatorId: PredatorId; readonly at: Coord; readonly needed: number; readonly ms: number }
   | { readonly type: 'pushed'; readonly pieceId: PieceId; readonly pushes: number; readonly needed: number }
   | { readonly type: 'fightWon'; readonly pieceId: PieceId; readonly predatorId: PredatorId; readonly at: Coord }
@@ -243,6 +259,8 @@ export interface EngineContext {
   readonly questions: readonly Question[];
   /** Custom runs (v1.4): draw from all of `questions`, whatever their difficulty. */
   readonly anyDifficulty?: boolean;
+  /** Undiscovered questions (v1.33): picked twice as often as ones already seen. */
+  readonly isNew?: (questionId: string) => boolean;
 }
 
 export interface StepResult {

@@ -34,3 +34,38 @@ export function unlockStatus(
     message: remaining === 0 ? '' : `Discover ${remaining} more ${kind}${remaining === 1 ? '' : 's'}`,
   };
 }
+
+/** How many of the questions that count towards `mode` are discovered, out of how many needed (v1.18). */
+export function unlockProgress(
+  mode: PlayDifficulty,
+  bank: readonly Question[],
+  isRevealed: (id: string) => boolean,
+): { have: number; need: number } | null {
+  const rule = UNLOCKS[mode];
+  if (!rule) return null;
+  const have = bank.filter((q) => (!rule.hardOnly || q.difficulty === 'hard') && isRevealed(q.id)).length;
+  return { have: Math.min(have, rule.need), need: rule.need };
+}
+
+/** The difficulties still locked, closest to unlocking first (fewest still needed). */
+export function lockedByCloseness(bank: readonly Question[], isRevealed: (id: string) => boolean): PlayDifficulty[] {
+  return (Object.keys(UNLOCKS) as PlayDifficulty[])
+    .map((mode) => ({ mode, p: unlockProgress(mode, bank, isRevealed)! }))
+    .filter(({ p }) => p.have < p.need)
+    .sort((a, b) => a.p.need - a.p.have - (b.p.need - b.p.have))
+    .map(({ mode }) => mode);
+}
+
+/** Difficulties unlocked in `after` that weren't in `before`. */
+export function newlyUnlocked(
+  before: ReadonlySet<PlayDifficulty>,
+  bank: readonly Question[],
+  isRevealed: (id: string) => boolean,
+): PlayDifficulty[] {
+  return (Object.keys(UNLOCKS) as PlayDifficulty[]).filter((m) => !before.has(m) && unlockStatus(m, bank, isRevealed).unlocked);
+}
+
+/** The difficulties unlocked right now. */
+export function unlockedSet(bank: readonly Question[], isRevealed: (id: string) => boolean): Set<PlayDifficulty> {
+  return new Set((Object.keys(UNLOCKS) as PlayDifficulty[]).filter((m) => unlockStatus(m, bank, isRevealed).unlocked));
+}

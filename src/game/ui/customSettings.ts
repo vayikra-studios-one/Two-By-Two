@@ -1,5 +1,6 @@
 import { customPool, customRules, DEFAULT_CUSTOM, type CheckpointChoice, type Difficulty, type ModeRules, type Question } from '../../core';
 import { library } from './library';
+import { questionProgress } from './progress';
 
 /**
  * The player's Custom difficulty settings (v1.4), kept in localStorage.
@@ -7,17 +8,25 @@ import { library } from './library';
  * any of the player's collections. Wolf speed is fixed at normal for now.
  */
 export const FAVOURITES = 'favourites';
+/** The automatic "Undiscovered" collection as a source (v1.33): also favours new questions at gates. */
+export const UNDISCOVERED = 'undiscovered';
+
+/** Custom wolf speeds (v1.50), as multiples of Easy's wolf speed. */
+export const WOLF_SPEEDS = { slow: 0.5, normal: 1, fast: 2, unreal: 3 } as const;
+export type WolfSpeed = keyof typeof WOLF_SPEEDS;
 
 export interface CustomSettings {
   presets: Difficulty[];
-  /** Collection ids, and/or FAVOURITES. */
+  /** Collection ids, and/or FAVOURITES, UNDISCOVERED. */
   sources: string[];
   lives: number;
   checkpoints: CheckpointChoice;
+  /** v1.50; older saves read as normal. */
+  wolfSpeed: WolfSpeed;
 }
 
 const KEY = 'two-by-two:custom';
-const DEFAULTS: CustomSettings = { presets: ['easy', 'medium', 'hard'], sources: [], lives: DEFAULT_CUSTOM.lives, checkpoints: DEFAULT_CUSTOM.checkpoints };
+const DEFAULTS: CustomSettings = { presets: ['easy', 'medium', 'hard'], sources: [], lives: DEFAULT_CUSTOM.lives, checkpoints: DEFAULT_CUSTOM.checkpoints, wolfSpeed: 'normal' };
 
 let settings: CustomSettings = load();
 const listeners: (() => void)[] = [];
@@ -38,6 +47,7 @@ function load(): CustomSettings {
       sources: Array.isArray(raw.sources) ? raw.sources.filter((x) => typeof x === 'string') : [],
       lives: typeof raw.lives === 'number' ? raw.lives : DEFAULTS.lives,
       checkpoints,
+      wolfSpeed: raw.wolfSpeed && raw.wolfSpeed in WOLF_SPEEDS ? raw.wolfSpeed : 'normal',
     };
   } catch {
     return { ...DEFAULTS };
@@ -60,12 +70,19 @@ export const custom = {
   },
   /** The run rules these settings give. */
   rules(): ModeRules {
-    return customRules({ lives: settings.lives, checkpoints: settings.checkpoints, predatorTimeFactor: 1 });
+    // A wolf twice as fast takes half the time per tile.
+    return customRules({ lives: settings.lives, checkpoints: settings.checkpoints, predatorTimeFactor: 1 / WOLF_SPEEDS[settings.wolfSpeed] });
   },
   /** The question pool these settings give (each question once, however many sources hold it). */
   pool(bank: readonly Question[]): Question[] {
     const sources = settings.sources
-      .map((s) => (s === FAVOURITES ? library.favourites() : library.get(s)?.ids))
+      .map((s) =>
+        s === FAVOURITES
+          ? library.favourites()
+          : s === UNDISCOVERED
+            ? bank.filter((q) => !questionProgress.isRevealed(q.id)).map((q) => q.id)
+            : library.get(s)?.ids,
+      )
       .filter((ids): ids is readonly string[] => !!ids);
     return customPool(bank, settings.presets, sources);
   },

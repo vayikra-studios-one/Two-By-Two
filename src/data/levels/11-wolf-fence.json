@@ -1,7 +1,7 @@
 {
   "id": "wolf-fence",
   "name": "The Wolf Fence",
-  "intro": "A fence of wolves with one question gate. Each shield lets one animal slip through a wolf before it wears off.",
+  "theme": "forest",
   "map": [
     "#S#####S#",
     "#G.....G#",

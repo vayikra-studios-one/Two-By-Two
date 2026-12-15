@@ -4,7 +4,7 @@ Bakes solo and pair icons for every species (plus the predator) into one atlas.
 
 Output:
   src/assets/animals.png         atlas, square frames of FRAME px
-  src/data/animal-icons.json     { frameSize, frames: { species: { solo, pair } }, predator }
+  src/data/animal-icons.json     { frameSize, frames: { species: { solo, pair } }, predator, predatorAsleep }
   icon-sheet.png (optional, --sheet PATH)  labelled preview of every icon
 
 Artwork comes from Noto Color Emoji (SIL Open Font License 1.1), so icons look
@@ -90,8 +90,9 @@ def pair_icon(emoji: str, color: str) -> Image.Image:
     return finish(im)
 
 
-def predator_icon(emoji: str, color: str) -> Image.Image:
-    """Dark badge inside a spiky red ring so it reads as danger at a glance."""
+def predator_icon(emoji: str, color: str, asleep: bool = False) -> Image.Image:
+    """Dark badge inside a spiky orange ring (red before v1.26) so it reads as danger at a glance.
+    `asleep` (v1.20): the same wolf with its eyes shut, for sleeping hunters."""
     S = FRAME * SS
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -102,11 +103,40 @@ def predator_icon(emoji: str, color: str) -> Image.Image:
         a = math.pi * i / spikes - math.pi / 2
         r = r_out if i % 2 == 0 else r_in
         pts.append((c + r * math.cos(a), c + r * math.sin(a)))
-    d.polygon(pts, fill=(214, 64, 52, 255))
+    d.polygon(pts, fill=(236, 102, 38, 255))  # red-orange (v1.27; orange 240, 128, 32 in v1.26; red 214, 64, 52 before)
     r = 0.36 * S
-    d.ellipse((c - r, c - r, c + r, c + r), fill=hex_rgba(color), outline=(255, 214, 200, 255), width=round(0.022 * S))
+    d.ellipse((c - r, c - r, c + r, c + r), fill=hex_rgba(color), outline=(255, 226, 190, 255), width=round(0.022 * S))
     paste_glyph(im, emoji, c, c + 0.01 * S, 0.52 * S)
+    if asleep:
+        close_eyes(im)
     return finish(im)
+
+
+def close_eyes(im: Image.Image) -> None:
+    """Paints over the wolf's two eyes with fur and draws a closed, curved lid on each."""
+    S = im.width
+    px = im.load()
+    # The eyes are the dark spots in the upper middle of the face.
+    eyes: dict[str, list[tuple[int, int]]] = {"l": [], "r": []}
+    for y in range(int(0.40 * S), int(0.56 * S)):
+        for x in range(int(0.34 * S), int(0.66 * S)):
+            r, g, b, a = px[x, y]
+            if a > 200 and r + g + b < 3 * 75:
+                eyes["l" if x < S / 2 else "r"].append((x, y))
+    d = ImageDraw.Draw(im)
+    for pts in eyes.values():
+        if not pts:
+            continue
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        rad = max(x1 - x0, y1 - y0) / 2 + 0.006 * S
+        fur = px[int(cx), int(y0 - rad - 0.012 * S)]  # the fur just above the eye
+        d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=fur)
+        # A sleepy lid: a short downward curve, a little wider than the eye was.
+        w = rad * 1.35
+        d.arc((cx - w, cy - w * 0.9, cx + w, cy + w * 0.6), start=20, end=160, fill=(45, 40, 40, 255), width=round(0.016 * S))
 
 
 def main() -> None:
@@ -120,6 +150,8 @@ def main() -> None:
     pred = data["predator"]
     predator_frame = len(frames)
     frames.append((f"{pred['name']} (predator)", predator_icon(pred["emoji"], pred["color"])))
+    sleeping_frame = len(frames)
+    frames.append((f"{pred['name']} (asleep)", predator_icon(pred["emoji"], pred["color"], asleep=True)))
 
     rows = math.ceil(len(frames) / COLUMNS)
     atlas = Image.new("RGBA", (COLUMNS * FRAME, rows * FRAME), (0, 0, 0, 0))
@@ -128,7 +160,7 @@ def main() -> None:
     ATLAS_OUT.parent.mkdir(parents=True, exist_ok=True)
     atlas.save(ATLAS_OUT, optimize=True)
     MAP_OUT.write_text(
-        json.dumps({"frameSize": FRAME, "frames": mapping, "predator": predator_frame}, indent=2) + "\n"
+        json.dumps({"frameSize": FRAME, "frames": mapping, "predator": predator_frame, "predatorAsleep": sleeping_frame}, indent=2) + "\n"
     )
     print(f"wrote {ATLAS_OUT.relative_to(ROOT)} ({len(frames)} frames, {ATLAS_OUT.stat().st_size // 1024} KB)")
 

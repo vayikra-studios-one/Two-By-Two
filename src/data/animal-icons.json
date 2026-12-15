@@ -102,5 +102,6 @@
       "pair": 49
     }
   },
-  "predator": 50
+  "predator": 50,
+  "predatorAsleep": 51
 }

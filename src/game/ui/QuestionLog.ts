@@ -1,8 +1,10 @@
+import { TESTING } from '../../env';
 import type { Difficulty, Question } from '../../core';
+import { audio } from '../audio/AudioEngine';
 import { library } from './library';
 import { matchesSearch, searchWords } from './logSearch';
 import { questionHistory } from './history';
-import { questionProgress } from './progress';
+import { questionProgress, revealAllQuestions } from './progress';
 
 type Filter = 'all' | Difficulty;
 /** Which questions to list: all, favourites, an automatic collection, or one of the player's (by id). */
@@ -90,13 +92,14 @@ export class QuestionLog {
     private readonly onClose: () => void,
   ) {
     document.getElementById('log-close')!.addEventListener('click', () => this.close());
-    document.getElementById('log-reveal')!.addEventListener('click', () =>
-      questionProgress.revealAll(this.questions.map((q) => q.id)),
-    );
-    document.getElementById('log-reset')!.addEventListener('click', () => {
-      questionHistory.reset();
-      questionProgress.reset();
-    });
+    // Testing build only (v1.54: left out of the live build altogether).
+    if (TESTING) {
+      document.getElementById('log-reveal')!.addEventListener('click', () => revealAllQuestions(this.questions.map((q) => q.id)));
+      document.getElementById('log-reset')!.addEventListener('click', () => {
+        questionHistory.reset();
+        questionProgress.reset();
+      });
+    }
     this.root.querySelectorAll<HTMLButtonElement>('[data-log-filter]').forEach((b) =>
       b.addEventListener('click', () => {
         this.filter = b.dataset.logFilter as Filter;
@@ -146,8 +149,11 @@ export class QuestionLog {
       const id = b.dataset.q!;
       if (b.dataset.act === 'star') {
         // Favouriting (not un-favouriting) plays the star's spin and bloom.
-        if (!library.isFavourite(id)) this.starBursts.set(id, performance.now());
-        else this.starBursts.delete(id);
+        if (!library.isFavourite(id)) {
+          this.starBursts.set(id, performance.now());
+          audio.twinkle(); // v1.37
+        } else audio.popClose(); // v1.45
+        if (library.isFavourite(id)) this.starBursts.delete(id);
         library.toggleFavourite(id);
       }
       else if (b.dataset.act === 'pick') {
@@ -224,7 +230,7 @@ export class QuestionLog {
         : this.view === 'favourites'
           ? 'No favourites here yet. Tap the ☆ beside a verse to add one.'
           : this.view !== 'all'
-            ? 'This collection has no questions here yet. Tap "+ Collections" on a discovered question to add it.'
+            ? 'This collection has no questions here yet. Tap "Add to collection" on a discovered question to add it.'
             : this.words.length
               ? 'No discovered questions match your search.'
               : 'No questions.';
@@ -277,6 +283,7 @@ export class QuestionLog {
       // Favourite star, just left of the verse.
       const fav = library.isFavourite(q.id);
       const star = el('button', `log-star${fav ? ' on' : ''}`);
+      star.dataset.sfx = 'none'; // the log plays its own: a twinkle, or a soft click off (v1.37)
       star.appendChild(el('span', 'log-star-glyph', fav ? '★' : '☆'));
       const burstAt = this.starBursts.get(q.id);
       if (fav && burstAt !== undefined) {
@@ -324,7 +331,12 @@ export class QuestionLog {
 
     // Add to / remove from collections.
     const inCount = library.collections().filter((c) => c.ids.includes(q.id)).length;
-    const pick = el('button', 'link-btn log-pick', inCount ? `In ${inCount} collection${inCount === 1 ? '' : 's'} ▾` : '+ Collections');
+    // v1.35: a real button; green once the question is in a collection.
+    const pick = el(
+      'button',
+      `secondary-btn small-btn log-pick${inCount ? ' in' : ''}`,
+      inCount ? `In ${inCount} collection${inCount === 1 ? '' : 's'} ▾` : 'Add to collection',
+    );
     pick.type = 'button';
     pick.dataset.act = 'pick';
     pick.dataset.q = q.id;
