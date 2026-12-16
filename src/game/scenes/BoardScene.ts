@@ -25,7 +25,6 @@ import { squashAt } from '../view/squash';
 import { arkSparks, FX, gateClear, selectSparks, landingDust, makeFxTextures, pairBurst, pawPrint, sleepyZ } from './fx';
 import { TutorialCoach } from '../tutorial/coach';
 import { CoachView } from '../tutorial/CoachView';
-import { TESTING } from '../../env';
 
 /** Ally and wolf shrink a little so both fit in the one cell they share. */
 const CLASH_SCALE = 0.8;
@@ -109,6 +108,8 @@ function shade(color: number, f: number): number {
  * is off; the code stays in place (playRetry, retrySound) to be reused.
  */
 const RIPPLE_RETRY = false;
+/** v1.60 (both builds since v1.65): no dots on the empty squares round the selected animal. */
+const SHOW_MOVE_DOTS = false;
 
 export class BoardScene extends Phaser.Scene {
   private controller!: GameController;
@@ -141,7 +142,7 @@ export class BoardScene extends Phaser.Scene {
   /** Where a touch began, to tell a tap from a swipe when it ends. */
   private touchStart: { id: number; x: number; y: number } | null = null;
   /** Where a mouse press began, and whether the click itself already moved an animal. */
-  /** `held` (testing build, v1.58): the press was on the selected animal; click or drag is decided on release. */
+  /** `held` (v1.58): the press was on the selected animal; click or drag is decided on release. */
   private mouseStart: { id: number; x: number; y: number; moved: boolean; held?: Coord } | null = null;
   /** Which piece is selected, and when it was, for its squash and stretch. */
   private squashId: PieceId | null = null;
@@ -186,10 +187,10 @@ export class BoardScene extends Phaser.Scene {
         // so the level 1 hand gesture works with a mouse too.
         const moves = this.controller.state.moveCount;
         const cell = pointToCell(this.layout, p.x, p.y);
-        // Testing build (v1.58): a press on the selected animal, or on an empty square
+        // v1.58: a press on the selected animal, or on an empty square
         // away from it, waits for the release: a click does what it always did, a drag
         // just moves (so dragging the same animal again doesn't deselect it or call).
-        if (TESTING && holdMousePress(this.controller, cell)) {
+        if (holdMousePress(this.controller, cell)) {
           this.mouseStart = { id: p.id, x: p.x, y: p.y, moved: false, held: cell };
           return;
         }
@@ -202,7 +203,7 @@ export class BoardScene extends Phaser.Scene {
       const min = Math.max(16 * this.dpr, Math.min(this.layout.cell * 0.4, 36 * this.dpr));
       const swipeDir = (dx: number, dy: number) =>
         Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
-      // Testing build (v1.58): a swipe that starts on an animal moves that animal,
+      // v1.58: a swipe that starts on an animal moves that animal,
       // selected or not; one that starts anywhere else moves the selected animal.
       const swipeFrom = (dir: Direction, from: Coord) => {
         const start = pieceAt(this.controller.state, from);
@@ -219,15 +220,12 @@ export class BoardScene extends Phaser.Scene {
         this.mouseStart = null;
         const dx = p.x - mouse.x;
         const dy = p.y - mouse.y;
-        if (TESTING && mouse.held) {
+        if (mouse.held) {
           if (Math.hypot(dx, dy) >= min) swipeFrom(swipeDir(dx, dy), mouse.held);
           else this.controller.tapCell(mouse.held);
           return;
         }
-        if (!mouse.moved && this.controller.state && Math.hypot(dx, dy) >= min) {
-          if (TESTING) swipeFrom(swipeDir(dx, dy), pointToCell(this.layout, mouse.x, mouse.y));
-          else this.controller.swipe(swipeDir(dx, dy), pointToCell(this.layout, mouse.x, mouse.y));
-        }
+        if (!mouse.moved && this.controller.state && Math.hypot(dx, dy) >= min) swipeFrom(swipeDir(dx, dy), pointToCell(this.layout, mouse.x, mouse.y));
         return;
       }
       const start = this.touchStart;
@@ -237,8 +235,7 @@ export class BoardScene extends Phaser.Scene {
       const dy = p.y - start.y;
       const from = pointToCell(this.layout, start.x, start.y);
       if (Math.hypot(dx, dy) < min) this.controller.touchTap(from);
-      else if (TESTING) swipeFrom(swipeDir(dx, dy), from);
-      else this.controller.swipe(swipeDir(dx, dy), from);
+      else swipeFrom(swipeDir(dx, dy), from);
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, touchEnd);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, touchEnd);
@@ -861,8 +858,7 @@ export class BoardScene extends Phaser.Scene {
         }
         if (check.mergeWith) {
           g.lineStyle(3 * d, COLORS.ring, 1).strokeCircle(p.x, p.y, cell * 0.46);
-        } else if (!TESTING) {
-          // Testing build (v1.60): no dots on the empty squares round the selected animal.
+        } else if (SHOW_MOVE_DOTS) {
           g.fillStyle(0xffffff, 0.75).fillCircle(p.x, p.y, cell * 0.11);
           g.lineStyle(Math.max(1, 1.5 * d), 0x8a6a4a, 0.6).strokeCircle(p.x, p.y, cell * 0.11);
         }
@@ -1472,7 +1468,7 @@ function gateCell(state: GameState, gateId: string): Coord | null {
 }
 
 /**
- * Testing build (v1.58): whether a mouse press should wait for the release before
+ * v1.58: whether a mouse press should wait for the release before
  * counting as a click. It does on the selected animal, and on an empty square that
  * isn't next to it (a click there would only deselect), so a drag from either moves
  * the selected animal instead.

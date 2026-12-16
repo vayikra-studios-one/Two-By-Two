@@ -1,6 +1,6 @@
 # Two By Two — Noah's Ark Sorting Puzzle: Design
 
-Status: **playtest prototype (v1.64)**. This document records the rules as implemented, the architecture, the data model and what is deliberately deferred. Sections marked *Open decision* use a default that playtesting should confirm or change.
+Status: **playtest prototype (v1.65)**. This document records the rules as implemented, the architecture, the data model and what is deliberately deferred. Sections marked *Open decision* use a default that playtesting should confirm or change.
 
 Stack: Phaser 3 · TypeScript · Vite · Vitest · Vercel (static). Designed so the web build can later be wrapped as a mobile app (e.g. Capacitor).
 
@@ -74,6 +74,23 @@ Stack: Phaser 3 · TypeScript · Vite · Vitest · Vercel (static). Designed so 
 - Each step it moves one tile along the shortest path towards the nearest animal, through gates and thorns, but **never onto the ark**, and not through other wolves.
 - Being caught by it works like any other wolf, and a shield blocks it once.
 - It counts as the "free-roaming foe" for the hurry warning: when wolves keep moving during questions, the warning counts its walking distance to the waiting animal.
+
+### v1.56–v1.64 made live (v1.65)
+Every change tried in the testing build since v1.56 is now in both builds. The builds differ again only by the testing tools: the TESTING tag, Level locks, Audio check, Reveal all / Hide all and `?debug`.
+- Now in live:
+  - Tap/Click wording; the question card's ✕.
+  - The legend in the bottom right corner (14 px up in live, 36 px in testing to clear the TESTING tag).
+  - ☰ top right with ↻ under it; the darkened quick wheel, on top.
+  - The one swipe rule, with the call on a swipe; quieter mouse drags; no move dots.
+  - The coach's walking merge line and "Move".
+  - The Questions screen changes; no "Press P to resume"; no sideways scroll on narrow phones.
+  - The ark in its waves; its jiggle, bwoop and idle ripple; the sunny Easter egg.
+- **Code:**
+  - The `if (TESTING)` gates around these are gone.
+  - Their styles moved from `testingStyles.ts` to `ui/extras.css`, scoped to `body.ark-ui` (a class on `<body>` in index.html) so every rule keeps the weight it had as a testing rule.
+  - `testingControls.ts` is now `uiExtras.ts` (`mountTestingControls` → `mountQuestionClose`).
+  - Move dots are switched off by a constant (`SHOW_MOVE_DOTS` in BoardScene).
+- **Checked in the live build:** no testing tools in the page. On a computer: Click wording, ☰ at the top right with ↻ under it, the legend at the bottom right, and the Questions screen. On a phone: Tap wording, no sideways scroll, and the coach saying "Move". The Easter egg works. No errors.
 
 ### The ark's jiggle is the ark's own (v1.64)
 - **Testing build:** a press on the start screen's ark (and its idle jiggle) squashes and stretches only the ark itself, standing on its keel, with a selected animal's shape and timing. The water stays still; before, the whole picture squashed, water included.

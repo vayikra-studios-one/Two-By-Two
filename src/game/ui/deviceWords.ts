@@ -1,8 +1,7 @@
 /**
- * Testing build (v1.56): words that fit the device. On a touch screen the
+ * Words that fit the device (v1.56; both builds since v1.65). On a touch screen the
  * game says "Tap" and leaves out "press Space" (there's no keyboard); with a
- * mouse it says "Click". Only used inside `if (TESTING)`, so the live build
- * keeps its original wording and none of this code.
+ * mouse it says "Click".
  */
 const touchQuery = (): MediaQueryList | null => (typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null);
 

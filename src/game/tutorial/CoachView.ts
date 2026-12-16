@@ -3,7 +3,6 @@ import { step, type Coord } from '../../core';
 import { FX, HAND_TIP } from '../scenes/fx';
 import { cellCenter, type BoardLayout } from '../view/layout';
 import type { Hint } from './coach';
-import { TESTING } from '../../env';
 import { isTouchDevice } from '../ui/deviceWords';
 
 /**
@@ -14,7 +13,7 @@ import { isTouchDevice } from '../ui/deviceWords';
  */
 const PERIOD = { 'select-move': 2800, merge: 2400, go: 900 } as const;
 const WORD = { 'select-move': 'Select, then move', merge: 'Merge', go: 'Go!' } as const;
-/** Touch screens (v1.57, testing build): nothing to select first, so the hint just says "Move". */
+/** Touch screens (v1.57): nothing to select first, so the hint just says "Move". */
 const ONE_TOUCH_WORD = 'Move';
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -82,9 +81,9 @@ export class CoachView {
 
   /** Draw `hint` (or fade out when null) at play time `now`. */
   render(hint: Hint | null, now: number, layout: BoardLayout, boardWidth: number, view: { width: number; height: number }): void {
-    // Touch screens (testing build, v1.57; every touch screen since v1.58): a swipe
+    // Touch screens (v1.57; every touch screen since v1.58): a swipe
     // can start on the animal itself, so the first hint is "Move" with no tap first.
-    const oneTouch = TESTING && isTouchDevice();
+    const oneTouch = isTouchDevice();
     const dpr = layout.dpr;
     const key = hint ? JSON.stringify(hint) : '';
     if (key !== this.hintKey) {
@@ -129,14 +128,14 @@ export class CoachView {
       const from = cellCenter(layout, hint.kind === 'merge' ? hint.from : hint.at);
       const to = hint.kind === 'merge' ? cellCenter(layout, hint.to) : cellCenter(layout, step(hint.at, hint.dir));
       const lifted = { x: cell * 0.32, y: cell * 0.55 };
-      // Testing build (v1.56): the merge line walks the squares, turning at corners.
-      const route = TESTING && hint.kind === 'merge' && hint.path && hint.path.length > 1 ? hint.path.map((c) => cellCenter(layout, c)) : null;
+      // v1.56: the merge line walks the squares, turning at corners.
+      const route = hint.kind === 'merge' && hint.path && hint.path.length > 1 ? hint.path.map((c) => cellCenter(layout, c)) : null;
       let x: number;
       let y: number;
       let s = 1;
       let a = 1;
       let trail = 0;
-      if (TESTING && oneTouch && hint.kind === 'select-move') {
+      if (oneTouch && hint.kind === 'select-move') {
         // Touch screens (v1.57): touch the animal and swipe it one square, no tap first.
         if (t < 0.22) {
           const k = ease(t / 0.22);
@@ -217,7 +216,7 @@ export class CoachView {
           s = 0.94;
         } else if (t < 0.75) {
           const k = ease((t - 0.2) / 0.55);
-          ({ x, y } = TESTING && route ? pointAlong(route, k) : { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) });
+          ({ x, y } = route ? pointAlong(route, k) : { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) });
           s = 0.94;
           trail = k;
         } else {
@@ -232,7 +231,7 @@ export class CoachView {
         ripple(to, (t - 0.75) / 0.25);
         const trailAlpha = t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.17);
         if (trail > 0) {
-          if (TESTING && route) drawRouteTrail(g, route, trail, cell, dpr, trailAlpha);
+          if (route) drawRouteTrail(g, route, trail, cell, dpr, trailAlpha);
           else this.drawTrail(g, from, to, trail, cell, dpr, trailAlpha);
         }
       }
@@ -242,7 +241,7 @@ export class CoachView {
 
     // The word: big, friendly, gently pulsing, kept on screen.
     const size = Math.round(cell * 0.42);
-    const wordText = TESTING && oneTouch && hint.kind === 'select-move' ? ONE_TOUCH_WORD : WORD[hint.kind];
+    const wordText = oneTouch && hint.kind === 'select-move' ? ONE_TOUCH_WORD : WORD[hint.kind];
     if (this.word.text !== wordText) this.word.setText(wordText);
     this.word.setFontSize(size).setStroke('#6e4524', Math.max(4, size * 0.2));
     this.word.setShadow(0, 3 * dpr, 'rgba(0,0,0,0.35)', 4 * dpr, true, true);

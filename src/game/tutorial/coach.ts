@@ -11,7 +11,6 @@ import {
   type Piece,
   type PieceId,
 } from '../../core';
-import { TESTING } from '../../env';
 
 /**
  * Level 1's coach (v1.14): instead of a popup, it watches what the player does
@@ -45,7 +44,7 @@ export const GO_LINGER_MS = 2500;
 
 export type Hint =
   | { readonly kind: 'select-move'; readonly target: PieceId; readonly at: Coord; readonly dir: Direction }
-  /** `path` (testing build, v1.56): the walk to the match in single steps, `from` to `to`. */
+  /** `path` (v1.56): the walk to the match in single steps, `from` to `to`. */
   | { readonly kind: 'merge'; readonly from: Coord; readonly to: Coord; readonly path?: readonly Coord[] }
   /** "Go!" pointing at `ark`: the ark, or (v1.35) a question gate on the way to a match. */
   | { readonly kind: 'go'; readonly ark: Coord };
@@ -164,10 +163,8 @@ export class TutorialCoach {
       // A question gate on the way (v1.35): point "Go!" at the gate instead.
       const gate = firstGateOnPath(state, sel.pos, partner.pos);
       if (gate) return { kind: 'go', ark: gate };
-      // Testing build (v1.56): the line follows the walk, square by square, instead of a straight line.
-      return TESTING
-        ? { kind: 'merge', from: sel.pos, to: partner.pos, path: walkPath(state, sel.pos, partner.pos) }
-        : { kind: 'merge', from: sel.pos, to: partner.pos };
+      // v1.56: the line follows the walk, square by square, instead of a straight line.
+      return { kind: 'merge', from: sel.pos, to: partner.pos, path: walkPath(state, sel.pos, partner.pos) };
     }
     // The match is still waiting to arrive: clear the arrival square for it.
     const waiting = Object.entries(state.animalStatus).some(
@@ -266,7 +263,7 @@ export function distancesToArk(state: GameState): Map<string, number> {
 }
 
 /**
- * The walk from `from` to `to` in single orthogonal steps (v1.56, testing build),
+ * The walk from `from` to `to` in single orthogonal steps (v1.56),
  * both ends included: the shortest one over passable cells (animals ignored),
  * and among those the one with the fewest turns, so the coach's line reads
  * cleanly. If there is no walk, an L: across, then down or up.

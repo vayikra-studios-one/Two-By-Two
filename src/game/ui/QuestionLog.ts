@@ -49,10 +49,8 @@ const SMART_VIEWS: readonly SmartView[] = [
   },
 ];
 const smartView = (id: string) => SMART_VIEWS.find((v) => v.id === id);
-/** Testing build (v1.57): Recently Played comes first, between Favourites and Undiscovered. */
-const SMART_ORDER: readonly SmartView[] = TESTING
-  ? [smartView('recent-played')!, ...SMART_VIEWS.filter((v) => v.id !== 'recent-played')]
-  : SMART_VIEWS;
+/** v1.57 (both builds since v1.65): Recently Played comes first, between Favourites and Undiscovered. */
+const SMART_ORDER: readonly SmartView[] = [smartView('recent-played')!, ...SMART_VIEWS.filter((v) => v.id !== 'recent-played')];
 
 /** Star spin (1.2 s), shrink back (0.3 s) and the bloom from the end of the spin (0.6 s). */
 const STAR_BURST_MS = 1800;
@@ -140,7 +138,7 @@ export class QuestionLog {
       // Two taps to delete: the first asks to confirm (no browser dialog).
       if (btn.dataset.confirm !== c.id) {
         btn.dataset.confirm = c.id;
-        btn.textContent = `${TESTING ? tapWord() : 'Tap'} again to delete "${c.name}"`;
+        btn.textContent = `${tapWord()} again to delete "${c.name}"`;
         return;
       }
       delete btn.dataset.confirm;
@@ -224,8 +222,8 @@ export class QuestionLog {
     const parts = [`${found} of ${pool.length} questions discovered`];
     if (this.words.length || this.view !== 'all') parts.push(`showing ${shown.length}`);
     this.count.textContent = parts.join(' · ');
-    if (TESTING) {
-      // v1.57: the count in bold, the number found coloured by how close it is to all
+    {
+      // v1.57 (both builds since v1.65): the count in bold, the number found coloured by how close it is to all
       // of them (orange, yellow, green), gold once every question is discovered.
       const strong = el('strong', 'log-count-main');
       const n = el('span', 'log-found', String(found));
@@ -246,9 +244,9 @@ export class QuestionLog {
           ? 'No discovered questions here match your search.'
           : smart.empty
         : this.view === 'favourites'
-          ? `No favourites here yet. ${TESTING ? tapWord() : 'Tap'} the ☆ beside a verse to add one.`
+          ? `No favourites here yet. ${tapWord()} the ☆ beside a verse to add one.`
           : this.view !== 'all'
-            ? `This collection has no questions here yet. ${TESTING ? tapWord() : 'Tap'} "Add to collection" on a discovered question to add it.`
+            ? `This collection has no questions here yet. ${tapWord()} "Add to collection" on a discovered question to add it.`
             : this.words.length
               ? 'No discovered questions match your search.'
               : 'No questions.';
@@ -282,8 +280,8 @@ export class QuestionLog {
       ...library.collections().map((c) => chip(c.id, c.name, c.ids.length)),
       chip('new', '+ New collection'),
     );
-    // Testing build (v1.57): "+ New collection" is a green button.
-    if (TESTING) views.querySelector('[data-view="new"]')?.classList.add('new-green');
+    // v1.57: "+ New collection" is a green button.
+    views.querySelector('[data-view="new"]')?.classList.add('new-green');
     const isCollection = !!library.get(this.view);
     document.getElementById('log-view-tools')!.hidden = !isCollection;
     const del = document.getElementById('log-delete')!;
@@ -330,14 +328,8 @@ export class QuestionLog {
         el(
           'p',
           'log-prompt',
-          // Testing build (v1.56, full stop v1.57): "Question not yet discovered."
-          TESTING
-            ? seen
-              ? 'Question not yet discovered. It came up recently but wasn\'t answered.'
-              : 'Question not yet discovered.'
-            : seen
-              ? 'This came up recently but wasn\'t answered. Answer it at a gate to add it to your log.'
-              : 'Answer this question at a gate to add it to your log.',
+          // v1.56, full stop v1.57 (both builds since v1.65).
+          seen ? 'Question not yet discovered. It came up recently but wasn\'t answered.' : 'Question not yet discovered.',
         ),
       );
       return li;

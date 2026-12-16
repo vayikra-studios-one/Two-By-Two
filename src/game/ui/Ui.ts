@@ -32,7 +32,7 @@ import { irisBusy, irisSwap, randomAnimal, type IrisShape } from './iris';
 import { icon, type IconName } from './icons';
 import { levelProgress, setLevelBypass } from './levelProgress';
 import { TESTING } from '../../env';
-import { mountTestingControls } from './testingControls';
+import { mountQuestionClose } from './uiExtras';
 import { custom, FAVOURITES, UNDISCOVERED, type WolfSpeed } from './customSettings';
 import { library } from './library';
 import { loadDifficulty, loadRun, saveDifficulty, saveRun } from './saveGame';
@@ -490,8 +490,8 @@ export class Ui {
       this.closeWheel(false);
       this.showMenu();
     });
-    // Testing build (v1.57): the question card's ✕.
-    if (TESTING) mountTestingControls({ closeReview: () => this.closeReview() });
+    // The question card's ✕ (v1.57; both builds since v1.65).
+    mountQuestionClose({ closeReview: () => this.closeReview() });
     document.addEventListener('pointerdown', (e) => {
       if ($('quick-wheel').hidden) return;
       const t = e.target as HTMLElement;
@@ -1233,7 +1233,7 @@ export class Ui {
     this.review = { pieceId, dir };
     this.shownQuestionId = null; // the next question renders even if it repeats
     $('question-next').hidden = false;
-    if (TESTING) $('question-close').hidden = false;
+    $('question-close').hidden = false;
     document.querySelector('.question-panel')!.classList.add('reviewing');
     // In levels where wolves freeze during questions, they also wait while the player reads.
     if (!this.controller.state.patrolDuringQuestions) this.controller.paused = true;
@@ -1244,7 +1244,7 @@ export class Ui {
     if (!this.review) return;
     this.review = null;
     $('question-next').hidden = true;
-    if (TESTING) $('question-close').hidden = true;
+    $('question-close').hidden = true;
     document.querySelector('.question-panel')!.classList.remove('reviewing');
     if ($('menu').hidden) this.controller.paused = false;
   }
