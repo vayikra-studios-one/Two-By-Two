@@ -8,6 +8,8 @@ import { BoardScene } from './game/scenes/BoardScene';
 import { Ui } from './game/ui/Ui';
 import { mountAudioCheck } from './game/ui/audioCheck';
 import { TESTING_CSS } from './game/ui/testingStyles';
+import { applyDeviceWording } from './game/ui/deviceWords';
+import { mountSunnyEgg, raiseArkWater } from './game/ui/testingControls';
 import { TESTING } from './env';
 import { audio } from './game/audio/AudioEngine';
 import { completedLevels } from './game/ui/levelProgress';
@@ -63,6 +65,9 @@ startVayikraBridge({ prefix: 'two-by-two:', total: LEVELS.length, completed: com
 if (TESTING) {
   const style = document.createElement('style');
   style.textContent = TESTING_CSS;
+  applyDeviceWording(); // v1.56: Tap on touch screens, Click with a mouse
+  raiseArkWater(); // v1.59: the ark sits in the waves
+  mountSunnyEgg(); // v1.60: ten taps on the ark bring out the sun
   document.head.append(style);
   document.body.classList.add('testing-build'); // v1.37: e.g. the Testing tools' card
   const tag = document.createElement('div');

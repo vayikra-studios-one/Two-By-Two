@@ -3,6 +3,8 @@ import { step, type Coord } from '../../core';
 import { FX, HAND_TIP } from '../scenes/fx';
 import { cellCenter, type BoardLayout } from '../view/layout';
 import type { Hint } from './coach';
+import { TESTING } from '../../env';
+import { isTouchDevice } from '../ui/deviceWords';
 
 /**
  * Draws the level 1 coach's hints (v1.14): a white cartoon hand acting out the
@@ -12,10 +14,41 @@ import type { Hint } from './coach';
  */
 const PERIOD = { 'select-move': 2800, merge: 2400, go: 900 } as const;
 const WORD = { 'select-move': 'Select, then move', merge: 'Merge', go: 'Go!' } as const;
+/** Touch screens (v1.57, testing build): nothing to select first, so the hint just says "Move". */
+const ONE_TOUCH_WORD = 'Move';
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const ease = (t: number) => 0.5 - Math.cos(Math.PI * clamp01(t)) / 2;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+type Pt = { x: number; y: number };
+const routeLength = (r: Pt[]) => r.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - r[i]!.x, p.y - r[i]!.y), 0);
+/** The point a fraction `k` of the way along a walk of points (v1.56). */
+function pointAlong(r: Pt[], k: number): Pt {
+  let left = routeLength(r) * clamp01(k);
+  for (let i = 1; i < r.length; i++) {
+    const a = r[i - 1]!;
+    const b = r[i]!;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (left <= len || i === r.length - 1) {
+      const f = len === 0 ? 1 : Math.min(1, left / len);
+      return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) };
+    }
+    left -= len;
+  }
+  return r[r.length - 1]!;
+}
+
+/** The dotted line along a walk of square centres, drawn up to fraction `k` of its length (v1.56). */
+function drawRouteTrail(g: Phaser.GameObjects.Graphics, route: Pt[], k: number, cell: number, dpr: number, alpha: number): void {
+  const total = routeLength(route);
+  const gap = cell * 0.16;
+  g.fillStyle(0xffffff, 0.85 * alpha);
+  for (let d = 0; d <= total * k + 0.001; d += gap) {
+    const p = pointAlong(route, d / total);
+    g.fillCircle(p.x, p.y, 3.5 * dpr);
+  }
+}
 
 export class CoachView {
   private readonly layer: Phaser.GameObjects.Container;
@@ -49,6 +82,9 @@ export class CoachView {
 
   /** Draw `hint` (or fade out when null) at play time `now`. */
   render(hint: Hint | null, now: number, layout: BoardLayout, boardWidth: number, view: { width: number; height: number }): void {
+    // Touch screens (testing build, v1.57; every touch screen since v1.58): a swipe
+    // can start on the animal itself, so the first hint is "Move" with no tap first.
+    const oneTouch = TESTING && isTouchDevice();
     const dpr = layout.dpr;
     const key = hint ? JSON.stringify(hint) : '';
     if (key !== this.hintKey) {
@@ -93,12 +129,42 @@ export class CoachView {
       const from = cellCenter(layout, hint.kind === 'merge' ? hint.from : hint.at);
       const to = hint.kind === 'merge' ? cellCenter(layout, hint.to) : cellCenter(layout, step(hint.at, hint.dir));
       const lifted = { x: cell * 0.32, y: cell * 0.55 };
+      // Testing build (v1.56): the merge line walks the squares, turning at corners.
+      const route = TESTING && hint.kind === 'merge' && hint.path && hint.path.length > 1 ? hint.path.map((c) => cellCenter(layout, c)) : null;
       let x: number;
       let y: number;
       let s = 1;
       let a = 1;
       let trail = 0;
-      if (hint.kind === 'select-move') {
+      if (TESTING && oneTouch && hint.kind === 'select-move') {
+        // Touch screens (v1.57): touch the animal and swipe it one square, no tap first.
+        if (t < 0.22) {
+          const k = ease(t / 0.22);
+          x = lerp(from.x + lifted.x, from.x, k);
+          y = lerp(from.y + lifted.y, from.y, k);
+          s = lerp(1.15, 0.94, k);
+          a = clamp01(t / 0.07);
+        } else if (t < 0.3) {
+          x = from.x;
+          y = from.y;
+          s = 0.94;
+        } else if (t < 0.62) {
+          const k = ease((t - 0.3) / 0.32);
+          x = lerp(from.x, to.x, k);
+          y = lerp(from.y, to.y, k);
+          s = 0.94;
+          trail = k;
+        } else {
+          const k = ease(Math.min(1, (t - 0.62) / 0.18));
+          x = lerp(to.x, to.x + lifted.x * 0.5, k);
+          y = lerp(to.y, to.y + lifted.y * 0.5, k);
+          s = lerp(0.94, 1.15, k);
+          a = 1 - k;
+          trail = 1;
+        }
+        ripple(from, (t - 0.22) / 0.3);
+        if (trail > 0) this.drawTrail(g, from, to, trail, cell, dpr, t < 0.62 ? 1 : 1 - ease(Math.min(1, (t - 0.62) / 0.18)));
+      } else if (hint.kind === 'select-move') {
         // Tap, lift, touch down again and swipe one square.
         if (t < 0.18) {
           const k = ease(t / 0.18);
@@ -151,8 +217,7 @@ export class CoachView {
           s = 0.94;
         } else if (t < 0.75) {
           const k = ease((t - 0.2) / 0.55);
-          x = lerp(from.x, to.x, k);
-          y = lerp(from.y, to.y, k);
+          ({ x, y } = TESTING && route ? pointAlong(route, k) : { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) });
           s = 0.94;
           trail = k;
         } else {
@@ -165,7 +230,11 @@ export class CoachView {
         }
         ripple(from, (t - 0.15) / 0.3);
         ripple(to, (t - 0.75) / 0.25);
-        if (trail > 0) this.drawTrail(g, from, to, trail, cell, dpr, t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.17));
+        const trailAlpha = t < 0.75 ? 1 : 1 - ease((t - 0.75) / 0.17);
+        if (trail > 0) {
+          if (TESTING && route) drawRouteTrail(g, route, trail, cell, dpr, trailAlpha);
+          else this.drawTrail(g, from, to, trail, cell, dpr, trailAlpha);
+        }
       }
       this.hand.setPosition(x, y).setScale(base * s).setAlpha(a).setRotation(-0.25);
       wordAt = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - cell * 0.95 };
@@ -173,7 +242,8 @@ export class CoachView {
 
     // The word: big, friendly, gently pulsing, kept on screen.
     const size = Math.round(cell * 0.42);
-    if (this.word.text !== WORD[hint.kind]) this.word.setText(WORD[hint.kind]);
+    const wordText = TESTING && oneTouch && hint.kind === 'select-move' ? ONE_TOUCH_WORD : WORD[hint.kind];
+    if (this.word.text !== wordText) this.word.setText(wordText);
     this.word.setFontSize(size).setStroke('#6e4524', Math.max(4, size * 0.2));
     this.word.setShadow(0, 3 * dpr, 'rgba(0,0,0,0.35)', 4 * dpr, true, true);
     this.word.setScale(1 + 0.04 * Math.sin((now / 600) * Math.PI));

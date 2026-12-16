@@ -1,4 +1,5 @@
 import { audio } from '../audio/AudioEngine';
+import { nearColour } from './colours';
 import {
   boardedCount,
   checkpointsUpTo,
@@ -31,6 +32,7 @@ import { irisBusy, irisSwap, randomAnimal, type IrisShape } from './iris';
 import { icon, type IconName } from './icons';
 import { levelProgress, setLevelBypass } from './levelProgress';
 import { TESTING } from '../../env';
+import { mountTestingControls } from './testingControls';
 import { custom, FAVOURITES, UNDISCOVERED, type WolfSpeed } from './customSettings';
 import { library } from './library';
 import { loadDifficulty, loadRun, saveDifficulty, saveRun } from './saveGame';
@@ -157,15 +159,6 @@ const KEY_DIRS: Record<string, Direction> = {
 };
 
 /** DOM overlays: menu, HUD, question dialog, win dialog, intro hint, keyboard input. */
-/**
- * The colour of a progress number (v1.33): orange when far off, through yellow,
- * to green as it nears the goal (`f` from 0 to 1).
- */
-function nearColour(f: number): string {
-  const t = Math.max(0, Math.min(1, f));
-  return `hsl(${Math.round(28 + 100 * t)} 82% ${Math.round(44 - 8 * t)}%)`;
-}
-
 export class Ui {
   private questionLocked = false;
   private shownQuestionId: string | null = null;
@@ -497,6 +490,8 @@ export class Ui {
       this.closeWheel(false);
       this.showMenu();
     });
+    // Testing build (v1.57): the question card's ✕.
+    if (TESTING) mountTestingControls({ closeReview: () => this.closeReview() });
     document.addEventListener('pointerdown', (e) => {
       if ($('quick-wheel').hidden) return;
       const t = e.target as HTMLElement;
@@ -1238,6 +1233,7 @@ export class Ui {
     this.review = { pieceId, dir };
     this.shownQuestionId = null; // the next question renders even if it repeats
     $('question-next').hidden = false;
+    if (TESTING) $('question-close').hidden = false;
     document.querySelector('.question-panel')!.classList.add('reviewing');
     // In levels where wolves freeze during questions, they also wait while the player reads.
     if (!this.controller.state.patrolDuringQuestions) this.controller.paused = true;
@@ -1248,6 +1244,7 @@ export class Ui {
     if (!this.review) return;
     this.review = null;
     $('question-next').hidden = true;
+    if (TESTING) $('question-close').hidden = true;
     document.querySelector('.question-panel')!.classList.remove('reviewing');
     if ($('menu').hidden) this.controller.paused = false;
   }

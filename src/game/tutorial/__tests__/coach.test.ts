@@ -12,6 +12,7 @@ import {
   START_IDLE_MS,
   TutorialCoach,
   firstGateOnPath,
+  walkPath,
 } from '../coach';
 
 function setup() {
@@ -54,7 +55,11 @@ describe('level 1 coach', () => {
     const t = setup();
     t.move('p-monkey1', 'right', 1000); // monkey1 now at (2,3)
     expect(t.coach.tick(t.state, 'p-monkey1', 1000 + MERGE_IDLE_MS - 100)).toBeNull();
-    expect(t.coach.tick(t.state, 'p-monkey1', 1000 + MERGE_IDLE_MS)).toEqual({ kind: 'merge', from: { x: 2, y: 3 }, to: { x: 5, y: 5 } });
+    const h = t.coach.tick(t.state, 'p-monkey1', 1000 + MERGE_IDLE_MS);
+    expect(h).toMatchObject({ kind: 'merge', from: { x: 2, y: 3 }, to: { x: 5, y: 5 } });
+    // v1.56 (testing build, which the tests run as): the line walks the squares.
+    if (h?.kind !== 'merge') return;
+    expect(h.path).toEqual(walkPath(t.state, { x: 2, y: 3 }, { x: 5, y: 5 }));
   });
 
   it('for a giraffe whose match is still waiting, asks to move whatever stands on the arrival square', () => {
@@ -150,3 +155,23 @@ describe('a question gate on the way to the match (v1.35)', () => {
   });
 });
 
+
+describe('the merge line walks the squares (v1.56, testing build)', () => {
+  const pic = picture(['#######', '#l....#', '####..#', '#l....#', '#B#####', '#######']);
+  const state = createGame(pic, { difficulty: 'easy', seed: 1 }).state;
+
+  it('goes round walls one orthogonal step at a time, by the shortest way with the fewest turns', () => {
+    const path = walkPath(state, { x: 1, y: 1 }, { x: 1, y: 3 });
+    expect(path[0]).toEqual({ x: 1, y: 1 });
+    expect(path[path.length - 1]).toEqual({ x: 1, y: 3 });
+    for (let i = 1; i < path.length; i++) expect(Math.abs(path[i]!.x - path[i - 1]!.x) + Math.abs(path[i]!.y - path[i - 1]!.y)).toBe(1);
+    expect(path.length - 1).toBe(8); // 3 across, 2 down, 3 back
+    const turns = path.slice(2).filter((c, i) => c.x - path[i + 1]!.x !== path[i + 1]!.x - path[i]!.x).length;
+    expect(turns).toBe(2);
+  });
+
+  it('falls back to an L when there is no way through', () => {
+    const shut = createGame(picture(['#####', '#l#l#', '#B###', '#####']), { difficulty: 'easy', seed: 1 }).state;
+    expect(walkPath(shut, { x: 1, y: 1 }, { x: 3, y: 1 })).toEqual([{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }]);
+  });
+});

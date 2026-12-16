@@ -11,6 +11,7 @@ import {
   type Piece,
   type PieceId,
 } from '../../core';
+import { TESTING } from '../../env';
 
 /**
  * Level 1's coach (v1.14): instead of a popup, it watches what the player does
@@ -44,7 +45,8 @@ export const GO_LINGER_MS = 2500;
 
 export type Hint =
   | { readonly kind: 'select-move'; readonly target: PieceId; readonly at: Coord; readonly dir: Direction }
-  | { readonly kind: 'merge'; readonly from: Coord; readonly to: Coord }
+  /** `path` (testing build, v1.56): the walk to the match in single steps, `from` to `to`. */
+  | { readonly kind: 'merge'; readonly from: Coord; readonly to: Coord; readonly path?: readonly Coord[] }
   /** "Go!" pointing at `ark`: the ark, or (v1.35) a question gate on the way to a match. */
   | { readonly kind: 'go'; readonly ark: Coord };
 
@@ -161,7 +163,11 @@ export class TutorialCoach {
     if (partner) {
       // A question gate on the way (v1.35): point "Go!" at the gate instead.
       const gate = firstGateOnPath(state, sel.pos, partner.pos);
-      return gate ? { kind: 'go', ark: gate } : { kind: 'merge', from: sel.pos, to: partner.pos };
+      if (gate) return { kind: 'go', ark: gate };
+      // Testing build (v1.56): the line follows the walk, square by square, instead of a straight line.
+      return TESTING
+        ? { kind: 'merge', from: sel.pos, to: partner.pos, path: walkPath(state, sel.pos, partner.pos) }
+        : { kind: 'merge', from: sel.pos, to: partner.pos };
     }
     // The match is still waiting to arrive: clear the arrival square for it.
     const waiting = Object.entries(state.animalStatus).some(
@@ -257,4 +263,59 @@ export function distancesToArk(state: GameState): Map<string, number> {
     }
   }
   return dist;
+}
+
+/**
+ * The walk from `from` to `to` in single orthogonal steps (v1.56, testing build),
+ * both ends included: the shortest one over passable cells (animals ignored),
+ * and among those the one with the fewest turns, so the coach's line reads
+ * cleanly. If there is no walk, an L: across, then down or up.
+ */
+export function walkPath(state: GameState, from: Coord, to: Coord): Coord[] {
+  // Dijkstra over (cell, heading): each step costs 1000, each turn 1 more.
+  type Node = { c: Coord; d: number; cost: number };
+  const best = new Map<string, number>();
+  const prev = new Map<string, string | null>();
+  const nodeKey = (c: Coord, d: number) => `${c.x},${c.y},${d}`;
+  const open: Node[] = [{ c: from, d: -1, cost: 0 }];
+  best.set(nodeKey(from, -1), 0);
+  prev.set(nodeKey(from, -1), null);
+  let end: string | null = null;
+  while (open.length) {
+    open.sort((a, b) => a.cost - b.cost);
+    const n = open.shift()!;
+    const nk = nodeKey(n.c, n.d);
+    if (n.cost > (best.get(nk) ?? Infinity)) continue;
+    if (n.c.x === to.x && n.c.y === to.y) {
+      end = nk;
+      break;
+    }
+    DIRECTIONS.forEach((dir, d) => {
+      const c = step(n.c, dir);
+      const isEnd = c.x === to.x && c.y === to.y;
+      if (!isEnd && !isPassable(cellAt(state.board, c))) return;
+      const cost = n.cost + 1000 + (n.d !== -1 && n.d !== d ? 1 : 0);
+      const k = nodeKey(c, d);
+      if (cost >= (best.get(k) ?? Infinity)) return;
+      best.set(k, cost);
+      prev.set(k, nk);
+      open.push({ c, d, cost });
+    });
+  }
+  if (!end) {
+    const path: Coord[] = [];
+    const sx = Math.sign(to.x - from.x);
+    const sy = Math.sign(to.y - from.y);
+    let c = { ...from };
+    path.push(c);
+    while (c.x !== to.x) path.push((c = { x: c.x + sx, y: c.y }));
+    while (c.y !== to.y) path.push((c = { x: c.x, y: c.y + sy }));
+    return path;
+  }
+  const path: Coord[] = [];
+  for (let k: string | null = end; k; k = prev.get(k) ?? null) {
+    const [x, y] = k.split(',').map(Number) as [number, number];
+    path.unshift({ x, y });
+  }
+  return path;
 }

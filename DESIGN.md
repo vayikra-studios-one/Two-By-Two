@@ -1,6 +1,6 @@
 # Two By Two — Noah's Ark Sorting Puzzle: Design
 
-Status: **playtest prototype (v1.55)**. This document records the rules as implemented, the architecture, the data model and what is deliberately deferred. Sections marked *Open decision* use a default that playtesting should confirm or change.
+Status: **playtest prototype (v1.64)**. This document records the rules as implemented, the architecture, the data model and what is deliberately deferred. Sections marked *Open decision* use a default that playtesting should confirm or change.
 
 Stack: Phaser 3 · TypeScript · Vite · Vitest · Vercel (static). Designed so the web build can later be wrapped as a mobile app (e.g. Capacitor).
 
@@ -74,6 +74,114 @@ Stack: Phaser 3 · TypeScript · Vite · Vitest · Vercel (static). Designed so 
 - Each step it moves one tile along the shortest path towards the nearest animal, through gates and thorns, but **never onto the ark**, and not through other wolves.
 - Being caught by it works like any other wolf, and a shield blocks it once.
 - It counts as the "free-roaming foe" for the hurry warning: when wolves keep moving during questions, the warning counts its walking distance to the waiting animal.
+
+### The ark's jiggle is the ark's own (v1.64)
+- **Testing build:** a press on the start screen's ark (and its idle jiggle) squashes and stretches only the ark itself, standing on its keel, with a selected animal's shape and timing. The water stays still; before, the whole picture squashed, water included.
+  - The ark's drawing is wrapped once in its own group (`.ark-squash`) inside the rocking group, so the squash and the rocking don't fight over one transform.
+  - The picture's clip has room above it for the stretch, so the mast isn't cut off.
+
+### Reset brings the rain back; the cover ark bigger still (v1.63)
+- **Testing build:** Reset progress now switches a sunny start screen back to rain, as well as making the Easter egg ten taps again.
+- **Cover:** the ark is 350 px wide (was 300) and sits another 22 px lower, so the front waves cover the bottom of the hull. 2.0 MB.
+
+### Cover: a bigger ark, lower in the waves (v1.62)
+- `public/cover.png`: the ark is 20% bigger (300 px wide on the 800 × 420 cover, was 250) and sits 18 px lower, deeper in the sea. Everything else is unchanged. 2.2 MB.
+
+### The ark bwoops, jiggles and ripples (v1.61)
+Testing build unless noted.
+- **Each press on the start screen's ark:**
+  - The ark gives a selected animal's squash and stretch (squash.ts's shape, 0.6 s, standing on its keel).
+  - It goes "bwoop": a round bubble rising in pitch with a little pop at the end, a touch higher with each press up to the tenth. Played at the sound effects' level, and only with sound effects on.
+- **The switch:** only the change to sunshine plays the sparkle; going back to rain is quiet (the bwoop still plays).
+- **Idle:** left alone, the ark jiggles every 8–16 s (less often than the animals' 4–11 s idle moves), never within 4 s of a press, and only while the start screen shows. Each jiggle sends the v1.16 retry ripple out round it, behind the ark: a water-blue ring with a white one just inside, 0.65 s. Off with reduced motion.
+- **Cover:**
+  - The ark has no water of its own. It floats on the start screen's sea, between the back and front waves, low in the middle, so the front waves cover its keel. It rocks as before, with the beams and glow behind it.
+  - The second elephant moved to the top middle to make room.
+  - 2.2 MB, same seamless 6 s loop.
+
+### Sunny Easter egg, no move dots, wheel on top (v1.60)
+Testing build unless noted.
+- **Ark pictures:** the lighter back wave rises too (baseline y 86 → 78), so its crests show above the front wave. Same rolling animation. The cover matches.
+- **Swiping an unselected animal** (touch screens) now plays its call, as a tap would. Mouse drags already did, from the press.
+- **No dots** on the empty squares round the selected animal. The merge ring (and the blue ring for a shielded walk through a wolf) stays.
+- **The wheel's buttons are on top of everything but the ☰:** the HUD stops being a stacking context while the wheel is open, the wheel sits at z 46 and the ☰ at 47, so the title can't show over the buttons.
+- **No sideways scrolling on the start screen:** on narrow phones (360 px) the top row (Questions, music, sound, difficulty) was wider than the panel, so the menu scrolled sideways. The panel now keeps inside the screen (`box-sizing: border-box`), the row wraps if it must (tighter padding under 400 px), and the menu only scrolls up and down. The live build still has the old row.
+- **Easter egg** (`mountSunnyEgg`):
+  - Ten taps or clicks on the start screen's ark make the start screen sunny: a clear blue sky, faint white clouds, lighter blue water and no rain. Each tap squashes the ark a little, and the switch plays the grand sparkle.
+  - Ten more switch it back. Once found, one tap switches.
+  - Saved as `two-by-two:sunny` (`{ sunny, found }`), which the VAYIKRa bridge carries across devices.
+  - Reset progress makes it ten taps again; the sky stays as it is.
+- **Cover:**
+  - Uses the game's own badges.
+  - Three pairs are already merged (giraffes, zebras, sheep, in the gold pair pills with a heart). Two elephants and two monkeys are still apart.
+  - All bob and sway at their own phases, clear of the bottom-left and bottom-right corners.
+  - 2.1 MB, same 6 s loop.
+
+### The ark sits in the waves; a livelier cover (v1.59)
+- **Testing build:** the ark pictures' front wave (start screen and level complete card) rises over the bottom of the hull (`raiseArkWater` in `ui/testingControls.ts`; the wave's baseline moves from y 94 to 83 of 104), so the ark sits in the water. It keeps rolling as before.
+- **Cover (`public/cover.png`, used by the VAYIKRa app):** an APNG, 800×420, 48 frames at 8 a second, a 6 s loop that joins up exactly.
+  - Shorter, sharper beams: 12 hard-edged rays, fading out by about 215 px.
+  - The start screen's background waves and the ark's own water roll as in the game, and the ark rocks. Each animation runs a whole number of cycles per loop (the background waves a little faster than in the game, to fit), so the loop is seamless. Rain and clouds hold still.
+  - The ark's front water rises over the hull, as in the testing build.
+  - Five pairs (giraffes, elephants, zebras, monkeys, sheep) are scattered round the ark, each bobbing and swaying at its own phase. None sit in the bottom-left corner, where the app writes the game's name.
+  - 2.1 MB.
+
+### One way to swipe, a darkened quick menu, quieter mouse drags (v1.58)
+Testing build only.
+- **One swipe rule** (replaces v1.57's One-Touch / Free Swipe choice):
+  - A swipe that starts on an animal moves that animal, whether or not it was selected.
+  - A swipe that starts anywhere else moves the selected animal.
+  - It applies to touch swipes and mouse drags alike.
+  - The settings gear, the settings card and the demonstrations are gone (`ui/settings.ts` removed; the question card's ✕ moved to `ui/testingControls.ts`).
+  - On touch screens the first coach hint is always "Move", with the touch-and-swipe gesture.
+- **Mouse drags call once per selection:**
+  - A press on the already selected animal, or on an empty square not next to it, now waits for the release. If it was a drag, the animal moves, with no deselect and no call. If it was a click, it does what a click always did (deselect with the call, or deselect on an empty square).
+  - A press on another animal still selects it with its call at once, so dragging a new animal calls once. Clicking a square next to the selected animal still moves it straight away.
+- **Quick wheel:**
+  - The whole screen darkens while it's open; the title and ↻ dim with it, and only ☰ (now ✕) stays bright. ↻ can't be pressed while the wheel is open.
+  - Music, sound and exit sit 140 px out, at 12°, 43° and 74°, so they clear ↻.
+  - The level was already paused while the wheel is open (checked: Wolf Crossing's wolf doesn't move with the wheel open, and moves again once it closes).
+
+### Settings and One-Touch movement, menu in the top right (v1.57)
+Testing build only. The live build has none of this code.
+- **Question card:**
+  - After a wrong answer the card no longer says "…outside the card to go back to your animals". A wooden ✕ now sits in the card's top right corner, over the padding, so nothing moves.
+  - Tapping or clicking outside the card still closes it.
+  - The remaining line is "Tap this card for a new question." on touch screens and "Click this card or press Space for a new question." with a mouse.
+- **Legend:** pinned to the bottom right by its bottom edge only, at its own size. The v1.56 rule could stretch it from top to bottom; it now uses `top: auto !important`.
+- **☰ and ↻:** ☰ sits in the top right corner with ↻ just under it. The title stays centred, and the top bar is a little taller (110 px) so ↻ clears the board.
+- **Quick wheel:** fans round the top-right corner with four buttons, 140 px out at 10°, 33°, 57° and 80°: music, sound, **settings** and exit.
+- **Settings** (`ui/settings.ts`):
+  - A wooden gear next to the music and sound buttons on the start screen, and in the quick wheel. A level stays paused while settings opened from the wheel are open.
+  - One choice, how animals move on a touch screen:
+    - **One-Touch** (the default): swipe an animal the way it should go. The swipe has to start on the animal and nothing needs selecting first; a swipe that starts on no animal does nothing.
+    - **Free Swipe:** the old way, tap an animal to select it and then swipe anywhere.
+  - Choosing either shows a short looping demonstration: a 3 × 2 board, a monkey and the coach's hand. One-Touch touches the monkey and drags it a square. Free Swipe taps it (it lights up), then swipes lower down and the monkey moves.
+  - Saved as `two-by-two:settings`, which the VAYIKRa bridge carries to other devices.
+  - On a computer, a note explains that these choices are for phones and tablets. Mice and keyboards work as before.
+- **Coach on touch screens with One-Touch:** "Select, then move" becomes "**Move**". The hand touches the animal and swipes it one square, with no tap first.
+- **"Press P to resume"** is gone from the pause card.
+- **Questions screen:**
+  - "Question not yet discovered." now ends with a full stop.
+  - The count is bold, and the number found is coloured from orange through yellow to green as it nears the total, and gold once every question is found (the win card's colours; `nearColour` moved to `ui/colours.ts`).
+  - "+ New collection" is a green button with a dark green dashed outline.
+  - Recently Played comes between Favourites and Undiscovered.
+
+### Device wording, legend corner, a walking merge line; new cover (v1.56)
+Testing build only, apart from the cover.
+- **Words that fit the device** (`ui/deviceWords.ts`):
+  - On a touch screen (main pointer coarse), the question card says "Tap anywhere to continue." and "Tap this card for a new question." There is no "press Space", since phones have no keyboard.
+  - With a mouse, it says "Click anywhere or press Space to continue." and "Click this card or press Space for a new question. Click outside the card…".
+  - The Questions screen's "Tap again to delete…", "Tap the ☆…" and "Tap "Add to collection"…" also become "Click" with a mouse.
+  - The live build keeps "Tap" everywhere and none of this code.
+- **The keyboard legend sits in the bottom right corner** (above the TESTING tag), instead of under the top bar.
+- **The coach's "Merge" line walks the squares.** The hand and dotted line follow the shortest walk to the match in orthogonal steps (`walkPath` in `tutorial/coach.ts`, the fewest turns among the shortest walks), turning at corners. It no longer goes straight across. With no walk, it draws an L.
+- **Undiscovered questions** read "Question not yet discovered". If the question came up recently but wasn't answered, it adds "It came up recently but wasn't answered."
+- **Cover (`public/cover.png`, both builds, used by the VAYIKRa app):**
+  - No title, since the app prints the name under the picture.
+  - The ark glows, with 12 soft golden beams slowly turning behind it.
+  - It is an animated PNG (APNG, 800×420, 24 frames at 8 a second, a 30° turn that loops seamlessly, 1.7 MB), so places that only show still images show the first frame.
+  - The pairs moved up beside the ark, clear of the app's caption.
 
 ### VAYIKRa app bridge (v1.55)
 

@@ -7,6 +7,8 @@ import { questionHistory } from './history';
 import { questionProgress, revealAllQuestions } from './progress';
 
 type Filter = 'all' | Difficulty;
+import { tapWord } from './deviceWords';
+import { nearColour } from './colours';
 /** Which questions to list: all, favourites, an automatic collection, or one of the player's (by id). */
 type View = 'all' | 'favourites' | string;
 
@@ -47,6 +49,10 @@ const SMART_VIEWS: readonly SmartView[] = [
   },
 ];
 const smartView = (id: string) => SMART_VIEWS.find((v) => v.id === id);
+/** Testing build (v1.57): Recently Played comes first, between Favourites and Undiscovered. */
+const SMART_ORDER: readonly SmartView[] = TESTING
+  ? [smartView('recent-played')!, ...SMART_VIEWS.filter((v) => v.id !== 'recent-played')]
+  : SMART_VIEWS;
 
 /** Star spin (1.2 s), shrink back (0.3 s) and the bloom from the end of the spin (0.6 s). */
 const STAR_BURST_MS = 1800;
@@ -134,7 +140,7 @@ export class QuestionLog {
       // Two taps to delete: the first asks to confirm (no browser dialog).
       if (btn.dataset.confirm !== c.id) {
         btn.dataset.confirm = c.id;
-        btn.textContent = `Tap again to delete "${c.name}"`;
+        btn.textContent = `${TESTING ? tapWord() : 'Tap'} again to delete "${c.name}"`;
         return;
       }
       delete btn.dataset.confirm;
@@ -218,6 +224,18 @@ export class QuestionLog {
     const parts = [`${found} of ${pool.length} questions discovered`];
     if (this.words.length || this.view !== 'all') parts.push(`showing ${shown.length}`);
     this.count.textContent = parts.join(' · ');
+    if (TESTING) {
+      // v1.57: the count in bold, the number found coloured by how close it is to all
+      // of them (orange, yellow, green), gold once every question is discovered.
+      const strong = el('strong', 'log-count-main');
+      const n = el('span', 'log-found', String(found));
+      const all = found === pool.length && pool.length > 0;
+      n.classList.toggle('gold', all);
+      if (!all) n.style.color = nearColour(pool.length ? found / pool.length : 0);
+      strong.append(n, ` of ${pool.length} questions discovered`);
+      this.count.replaceChildren(strong);
+      if (this.words.length || this.view !== 'all') this.count.append(` · showing ${shown.length}`);
+    }
 
     const frag = document.createDocumentFragment();
     if (shown.length === 0) {
@@ -228,9 +246,9 @@ export class QuestionLog {
           ? 'No discovered questions here match your search.'
           : smart.empty
         : this.view === 'favourites'
-          ? 'No favourites here yet. Tap the ☆ beside a verse to add one.'
+          ? `No favourites here yet. ${TESTING ? tapWord() : 'Tap'} the ☆ beside a verse to add one.`
           : this.view !== 'all'
-            ? 'This collection has no questions here yet. Tap "Add to collection" on a discovered question to add it.'
+            ? `This collection has no questions here yet. ${TESTING ? tapWord() : 'Tap'} "Add to collection" on a discovered question to add it.`
             : this.words.length
               ? 'No discovered questions match your search.'
               : 'No questions.';
@@ -255,7 +273,7 @@ export class QuestionLog {
     views.replaceChildren(
       chip('all', 'All questions'),
       chip('favourites', '★ Favourites', library.favourites().length),
-      ...SMART_VIEWS.map((v) => {
+      ...SMART_ORDER.map((v) => {
         const b = chip(v.id, v.label, this.questions.filter((q) => v.has(q.id)).length);
         b.classList.add('smart');
         b.title = 'Kept up to date automatically';
@@ -264,6 +282,8 @@ export class QuestionLog {
       ...library.collections().map((c) => chip(c.id, c.name, c.ids.length)),
       chip('new', '+ New collection'),
     );
+    // Testing build (v1.57): "+ New collection" is a green button.
+    if (TESTING) views.querySelector('[data-view="new"]')?.classList.add('new-green');
     const isCollection = !!library.get(this.view);
     document.getElementById('log-view-tools')!.hidden = !isCollection;
     const del = document.getElementById('log-delete')!;
@@ -310,9 +330,14 @@ export class QuestionLog {
         el(
           'p',
           'log-prompt',
-          seen
-            ? 'This came up recently but wasn\'t answered. Answer it at a gate to add it to your log.'
-            : 'Answer this question at a gate to add it to your log.',
+          // Testing build (v1.56, full stop v1.57): "Question not yet discovered."
+          TESTING
+            ? seen
+              ? 'Question not yet discovered. It came up recently but wasn\'t answered.'
+              : 'Question not yet discovered.'
+            : seen
+              ? 'This came up recently but wasn\'t answered. Answer it at a gate to add it to your log.'
+              : 'Answer this question at a gate to add it to your log.',
         ),
       );
       return li;
